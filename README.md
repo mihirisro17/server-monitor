@@ -1,175 +1,218 @@
 <div align="center">
 
-# VEDAS Server Monitoring Platform
-
-**Centralized real-time Linux & GPU fleet observability, network mount forensics, interactive 3D datacenter digital twin, WinDirStat-style disk treemaps, and remote diagnostics.**
-
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#quick-start-central-server)
-[![Flask](https://img.shields.io/badge/Backend-Flask%20%2B%20SQLAlchemy-000000?logo=flask&logoColor=white)](#system-architecture)
-[![Storage](https://img.shields.io/badge/Storage-SQLite%20WAL%20%2B%20zlib%20Archives-003B57?logo=sqlite&logoColor=white)](#background-daemons--long-term-archival)
-[![3D](https://img.shields.io/badge/3D%20Twin-Three.js%20WebGL-049EF4?logo=threedotjs&logoColor=white)](#3d-datacenter--rack-digital-twin)
-[![Charts](https://img.shields.io/badge/Analytics-Highcharts-78758C)](#telemetry-analytics--room-thermal-history)
-[![Agent](https://img.shields.io/badge/Agent-Zero--Dependency%20Python-10B981)](#agent-deployment--lifecycle)
-
-Built for both connected LAN clusters and **air-gapped / no-DNS** datacenter environments.
-
-[UI Showcase](#visual-ui-showcase) · [Architecture](#system-architecture) · [Quick Start](#quick-start-central-server) · [Agent Setup](#agent-deployment--lifecycle) · [API Explorer](#rest-api--interactive-explorer) · [Database](#database-schema-reference)
+<img src="assets/hero_banner.svg" alt="VEDAS Server Monitoring Platform Animated Banner" width="100%"/>
 
 <br/>
 
-<img src="screenshots/01_overview.png" alt="VEDAS Server Monitor — Fleet Overview & Hex Map" width="100%"/>
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](#quick-start-central-server)
+[![Flask](https://img.shields.io/badge/Flask-SQLAlchemy%20WAL-0f172a?style=for-the-badge&logo=flask&logoColor=white)](#system-architecture)
+[![Three.js](https://img.shields.io/badge/3D%20Twin-Three.js%20WebGL-049EF4?style=for-the-badge&logo=threedotjs&logoColor=white)](#3d-datacenter-digital-twin--onboarding)
+[![Highcharts](https://img.shields.io/badge/Analytics-Highcharts-78758C?style=for-the-badge)](#telemetry-room-thermal--gpu-analytics)
+[![Archives](https://img.shields.io/badge/History-zlib%20.bin%20Archives-10B981?style=for-the-badge)](#background-daemons--long-term-archival)
+[![REST Studio](https://img.shields.io/badge/API%20Explorer-102%20Endpoints-6366F1?style=for-the-badge)](#rest-api--interactive-explorer)
 
-*Fleet Overview displaying active health KPIs, interactive Node Hex Map, alert leaderboards, and live attention banners.*
+<br/>
+
+[Interactive Tour](#live-platform-tour) · [3D Digital Twin](#3d-datacenter-digital-twin--onboarding) · [Architecture](#system-architecture) · [Auto-Mount Pipeline](#self-healing-mounts--service-stacks) · [Quick Start](#quick-start-central-server) · [Agent Setup](#agent-deployment--lifecycle)
 
 </div>
 
----
+<br/>
 
-## Key Capabilities
+<div align="center">
+  <img src="assets/pulse_divider.svg" alt="" width="100%"/>
+</div>
 
-| Area | Highlights |
+## Live Platform Tour
+
+> Centralized fleet observability engineered for **both LAN clusters and air-gapped / no-DNS datacenters** — combining sub-minute Python telemetry, an interactive 3D walkthrough of physical rooms and rack elevations, WinDirStat-style filesystem treemaps, self-healing mount forensics, and long-term binary archives.
+
+<div align="center">
+  <img src="screenshots/demo_platform_tour.gif" alt="VEDAS Server Monitor — End-to-End Platform Walkthrough" width="96%"/>
+  <br/>
+  <sub><i>Live platform walkthrough: Fleet Health Overview → Grouped Servers → WinDirStat Storage Treemap → Room Thermal Full History → GPU &amp; NFS Analytics → Mounts Portal → Service Stacks → Custom View → 102-Endpoint REST Studio.</i></sub>
+</div>
+
+<br/>
+
+| Platform Pillar | Engineering Highlights |
 | :--- | :--- |
-| **Fleet & Hex Telemetry** | Live CPU, Memory, Root Disk, Load Average, Swap, Network Throughput (`RX`/`TX`), IPMI Inlet & Hardware Sensor Temperatures, interactive Node Hex Map, and multi-server status filters. |
-| **3D Datacenter Digital Twin** | Interactive Three.js walkthrough & 2D Rack Elevation Sheet mapping Rooms (`6233`, `6238`, Lab `6237`), rack cabinets, U-slots (`2U`/`4U`), in-rack cooling, redundant rear PSUs, TDP metadata, and live topology fiber/copper cabling via Digital Twin ITAM integration. |
-| **Mounts Analysis Portal** | Automated `/etc/fstab` discovery vs `/proc/mounts` diffing, NFS/CIFS probe latency (`ms`), hidden pre-mount directory detection with safe `/tmp/mount_backup/` bind-mount relocation, **5x @ 1-minute Auto-Mount recovery**, daily scheduled retry daemon, diagnostics (`ping`, port check, `dmesg`, `journalctl`), and optional host reboot. |
-| **WinDirStat Disk Treemap** | On-demand remote filesystem scan (`Analyse usage`) rendering size-proportional Cushion Treemaps with color-coded file categories (`Archives`, `Logs`, `Code`, `Models`, `Media`, `DBs`), interactive folder zoom breadcrumbs, Largest Files view, and File Types breakdown. |
-| **Room Thermal & GPU Analytics** | Full-history Room-Wise & Rack-Wise temperature telemetry combining compressed binary `.bin` archives with live SQLite records, side-by-side multi-host Highcharts comparison, NVIDIA GPU cluster telemetry (`nvidia-smi` VRAM, util, watts, temperature, PIDs), NFS latency bars, and 0–100 Fleet Health Scores. |
-| **Service Stacks Discovery** | Cross-fleet inventory & grouping of Web Servers (`Nginx`, `Apache`), Databases, `NFS`, `NTP`, `DHCP`, `DNS`, WSGI/ASGI workers (`Gunicorn`, `Uvicorn`, `uWSGI`), and Python apps (`Flask`, `Django`, `FastAPI`), with dedicated health alerting for critical **RIDAM** and **GeoEntity** workloads. |
-| **Custom View Builder** | Drag-and-drop canvas combining arbitrary host groups, metric entities (`RAM`, `CPU & Load`, `Disks`, `Mounts`, `Services`, `Processes`, `Network`, `Hardware`), and chart types (`Line`, `Column`, `Bar`, `Pie/Donut`, `Side-by-Side Table`), mergeable by card drag-and-drop and persisted via user View Presets. |
-| **Long-Term Binary Archival** | Automated migration of aged DB metrics/alerts/snapshots into monthly zlib+pickle `.bin` chunks under persistent storage (`/DATA/monitoring_apps_data/server_monitor`), with seamless unified query playback, SQLite `VACUUM`, and ZIP/CSV export. |
-| **Interactive REST Studio** | Built-in **102-endpoint** API Explorer with category/method filtering, host placeholder binding, ready-to-run test assertions, one-click `cURL` export, JSON formatting, and batch safe smoke-test execution. |
+| **Fleet & Hex Command Center** | Live CPU, Memory, Root Storage, Load, Swap, Network RX/TX, IPMI &amp; hardware sensor temperatures, clickable Node Hex Map, alert leaderboards, and one-click critical host triage. |
+| **3D Datacenter Digital Twin** | Interactive Three.js walkthrough + 2D Rack Elevation Sheet mapping Rooms (`6233`, `6238`, Lab `6237`), `2U`/`4U` slot elevations, cooling units, redundant rear PSUs, TDP metadata, and live topology fiber/copper cabling via `/api/digital-twin`. |
+| **Self-Healing Mounts Portal** | `/etc/fstab` vs `/proc/mounts` diffing, NFS/CIFS latency probes, pre-mount hidden directory `du`/`ls` audit, safe `/tmp/mount_backup/` bind-mount relocation, **5x @ 1m Auto-Mount recovery**, and daily background retry daemon. |
+| **WinDirStat Storage Treemap** | On-demand `Analyse usage` scan rendering size-proportional Cushion Treemaps grouped by category (Archives, Logs, Code, Models, Media, DBs) with breadcrumb folder zoom and top-file tables. |
+| **Room Thermal & GPU Analytics** | Unified live DB + monthly compressed `.bin` full-history room/rack thermal charts, multi-server comparison curves, NVIDIA GPU telemetry (`nvidia-smi`), NFS latency rankings, and 0–100 Fleet Health Scores. |
+| **Service Stacks & Alert Webhook** | Automatic inventory of Web (`Nginx`, `Apache`), Databases, `NFS`, `NTP`, `DHCP`, `DNS`, WSGI/ASGI (`Gunicorn`, `Uvicorn`, `uWSGI`), and Flask/Django services, plus **RIDAM** &amp; **GeoEntity** failure detection forwarded asynchronously via `alert_socket.py`. |
+| **Custom View & Binary Archives** | Drag-to-merge multi-host widget canvas with saved View Presets, paired with rolling `zlib+pickle` binary chunk archival, `RLock` + SQLite WAL (`busy_timeout=30000`), `VACUUM` compaction, and CSV/ZIP export. |
 
----
+<div align="center">
+  <img src="assets/pulse_divider.svg" alt="" width="100%"/>
+</div>
 
-## Visual UI Showcase
-
-### Interactive 3D Onboarding & Grouped Fleet Inventory
+## 3D Datacenter Digital Twin & Onboarding
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="screenshots/00_welcome_3d_modal.png" alt="3D Welcome & Interactive Tour" width="100%"/><br/>
-      <b>3D Welcome &amp; Guided Tour</b> — Interactive Three.js cluster visual paired with a dismissible step-by-step workspace walkthrough and tab manual.
+    <td width="58%" align="center">
+      <img src="screenshots/demo_rack3d_walkthrough.gif" alt="Live 3D Datacenter Flythrough Animation" width="100%"/><br/>
+      <b>Interactive 3D Datacenter Walkthrough (Live WebGL Capture)</b> — Smooth camera transitions from Lab <code>6237</code> entrance into Room <code>6233</code> Glass Server Bay, rear PSU &amp; fiber harness view, Room <code>6238</code> rack row, and full aerial floorplan.
     </td>
-    <td width="50%" align="center">
-      <img src="screenshots/03_servers_grid.png" alt="Grouped Servers Grid" width="100%"/><br/>
-      <b>Grouped Server Cards</b> — Live per-host CPU, Memory, Root Disk, Load, Swap, rack elevation tags, and one-click storage scan launchers.
+    <td width="42%" align="center">
+      <img src="screenshots/demo_welcome_3d.gif" alt="Animated 3D Onboarding Cluster" width="100%"/><br/>
+      <b>Animated 3D Welcome &amp; Guided Tour</b> — Live spinning Three.js optical cluster hero paired with an interactive spotlight walkthrough and searchable Tab Guide.
     </td>
   </tr>
 </table>
 
----
+<details>
+<summary><b>Inspect Full-Resolution 3D Walkthrough Stills &amp; High-DPI Fleet Screens</b></summary>
+<br/>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/02_rack_topology_3d.png" alt="3D Walkway Entrance" width="100%"/><br/>
+      <b>Walkable Facility Entrance</b> — Spatial view from Lab <code>6237</code> exit looking toward Rooms <code>6233</code> and <code>6238</code>.
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/02b_rack_3d_server_bay.png" alt="Room 6233 Glass Server Bay" width="100%"/><br/>
+      <b>Room 6233 Glass Server Bay</b> — Aligned rack cabinets with U-slot elevation indicators, live telemetry chassis colors, and in-rack coolers.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/02c_rack_3d_rear_cables.png" alt="Rear PSUs and Topology Cables" width="100%"/><br/>
+      <b>Rear PSUs &amp; Topology Cabling</b> — Redundant PSU modules (<code>PSU1</code>/<code>PSU2</code>), TDP ratings, and point-to-point network cabling.
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/00_welcome_3d_modal.png" alt="Welcome Modal Static High-DPI" width="100%"/><br/>
+      <b>3D Welcome Modal &amp; Quick Start Cards</b> — Onboarding entry point with skip/relaunch state stored in browser preferences.
+    </td>
+  </tr>
+</table>
+</details>
 
-### 3D Datacenter & Rack Digital Twin
+<div align="center">
+  <img src="assets/pulse_divider.svg" alt="" width="100%"/>
+</div>
 
-> Switch seamlessly between an immersive first-person WebGL walkthrough (`WASD` / drag / camera presets) and a filterable **2D Rack Elevation Sheet** synced with the Digital Twin inventory API (`/api/digital-twin`).
+## Fleet Command, Host Drilldown & Cushion Treemap
 
 <table>
   <tr>
     <td colspan="2" align="center">
-      <img src="screenshots/02_rack_topology_3d.png" alt="3D Datacenter Walkway Entrance" width="100%"/><br/>
-      <b>Walkable Facility Entrance</b> — Spatial layout connecting Lab 6237 toward Rooms 6233 and 6238 with architectural partitions and live telemetry badges.
+      <img src="screenshots/01_overview.png" alt="Fleet Health Overview and Node Hex Map" width="100%"/><br/>
+      <b>Fleet Health Overview</b> — Live status counters (<code>24</code> hosts · <code>108/1033</code> mounts), interactive color-coded Node Hex Map, alert bar breakdown, and attention triage bar.
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="screenshots/02b_rack_3d_server_bay.png" alt="3D Room 6233 Server Bay" width="100%"/><br/>
-      <b>Glass Server Bay &amp; Rack Cabinets</b> — Aligned U-slot chassis front panels, live health/CPU/temp overlays, LEDs, and in-rack cooling units.
+      <img src="screenshots/03_servers_grid.png" alt="Grouped Servers Grid" width="100%"/><br/>
+      <b>Grouped Server Grid</b> — Per-host CPU, RAM, Root Disk, Load Average, Swap, rack metadata, and direct storage analysis triggers.
     </td>
     <td width="50%" align="center">
-      <img src="screenshots/02c_rack_3d_rear_cables.png" alt="3D Rear PSUs & Topology Cables" width="100%"/><br/>
-      <b>Rear PSUs &amp; Topology Cabling</b> — Redundant PSU bays (<code>PSU1</code>/<code>PSU2</code>), TDP labels, rack elevation markers, and routed network interconnect cables.
+      <img src="screenshots/04_server_detail_gpu.png" alt="H100 Node Drilldown Modal" width="100%"/><br/>
+      <b>Host Detail Inspector (<code>V1G4</code>)</b> — 128-core CPU telemetry, <code>2.0 TB</code> memory distribution, DMI hardware info, active <code>VLLM</code> processes, and Reboot/Shutdown actions.
     </td>
   </tr>
-</table>
-
----
-
-### Host Drilldown & WinDirStat Cushion Treemap
-
-<table>
   <tr>
-    <td width="50%" align="center">
-      <img src="screenshots/04_server_detail_gpu.png" alt="Server Detail Modal — H100 Node" width="100%"/><br/>
-      <b>Server Drilldown Modal</b> — Real-time CPU core/load telemetry, 2 TB memory breakdown, hardware metadata, top processes (<code>VLLM</code>), and quick Reboot/Shutdown controls.
-    </td>
-    <td width="50%" align="center">
+    <td colspan="2" align="center">
       <img src="screenshots/05_storage_treemap.png" alt="WinDirStat Cushion Treemap Disk Analyzer" width="100%"/><br/>
-      <b>WinDirStat Cushion Treemap</b> — On-demand filesystem analysis colored by category (Archives, Logs, Code, Models, Media, DBs) with breadcrumb zoom &amp; depth tables.
+      <b>WinDirStat-Style Cushion Treemap</b> — On-demand filesystem breakdown colored by artifact type (Archives, Logs, Code, Models, Media, DBs) with breadcrumb directory zoom and top-consumer depth tables.
     </td>
   </tr>
 </table>
 
----
+<div align="center">
+  <img src="assets/pulse_divider.svg" alt="" width="100%"/>
+</div>
 
-### Telemetry Analytics, Room-Wise Thermal History & Custom View
+## Telemetry, Room Thermal & GPU Analytics
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="screenshots/07_analytics_metrics.png" alt="Per-Host Telemetry Analytics" width="100%"/><br/>
-      <b>Per-Server Multi-Chart Analytics</b> — High-resolution Highcharts curves for CPU, Memory, Root Storage, Network RX/TX throughput, 1m Load, and Thermal Peak.
+      <img src="screenshots/07_analytics_metrics.png" alt="Host Telemetry Charts" width="100%"/><br/>
+      <b>Per-Host Multi-Chart Analytics</b> — Interactive Highcharts time-series for CPU, Memory, Root Storage, Network <code>RX/TX</code> Throughput, 1m Load, and Thermal Peak.
     </td>
     <td width="50%" align="center">
-      <img src="screenshots/08_analytics_room_temperature.png" alt="Room-Wise Full-History Thermal Chart" width="100%"/><br/>
+      <img src="screenshots/08_analytics_room_temperature.png" alt="Room-Wise Full History Thermal Chart" width="100%"/><br/>
       <b>Room-Wise Full-History Temperature (°C)</b> — Combines compressed binary archives with live DB metrics across rooms (<code>6233</code>, <code>6238</code>) and individual rack cabinets.
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="screenshots/09_analytics_gpu_nfs.png" alt="GPU Cluster, NFS Latency & Health Trends" width="100%"/><br/>
-      <b>GPU Cluster, NFS Latency &amp; Health Scores</b> — Multi-node H100/V100 utilization, VRAM, power draw, NFS probe latency bars, 7d health scores, and 30d alert trends.
+      <img src="screenshots/09_analytics_gpu_nfs.png" alt="GPU Cluster and NFS Latency" width="100%"/><br/>
+      <b>GPU Cluster, NFS Latency &amp; Health Scores</b> — NVIDIA H100/V100 utilization, VRAM, power wattage, NFS probe latency rankings, 7d health scores, and 30d alert trends.
     </td>
     <td width="50%" align="center">
-      <img src="screenshots/12_custom_view.png" alt="Custom View Builder" width="100%"/><br/>
-      <b>Custom View Builder</b> — Compose multi-host, multi-entity charts and tables on a configurable grid; drag cards onto each other to merge or save presets.
+      <img src="screenshots/12_custom_view.png" alt="Custom View Drag-Merge Builder" width="100%"/><br/>
+      <b>Custom View Drag-Merge Canvas</b> — Select arbitrary host groups, metric entities, and chart types; drag widgets onto one another to merge and save user presets.
     </td>
   </tr>
 </table>
 
----
+<div align="center">
+  <img src="assets/pulse_divider.svg" alt="" width="100%"/>
+</div>
 
-### Mounts Forensics, Service Stacks & Alerting
+## Self-Healing Mounts & Service Stacks
+
+<div align="center">
+  <img src="assets/automount_pipeline.svg" alt="Animated 5-Attempt Mount Verification and Safe Backup Pipeline" width="100%"/>
+</div>
+
+<br/>
 
 <table>
   <tr>
     <td colspan="2" align="center">
       <img src="screenshots/10_mounts_portal.png" alt="Mounts Analysis Portal Expanded Row" width="100%"/><br/>
-      <b>Mounts Analysis Portal</b> — Displays global mount health, verbatim <code>/etc/fstab</code> entries, hidden pre-mount directory size detection (<code>DU</code>), host ping, probe latency, 1-click Repair, and 5x @ 1m Auto-Mount.
+      <b>Mounts Analysis Portal</b> — Global mount KPIs paired with verbatim <code>/etc/fstab</code> entries, hidden pre-mount directory detection (<code>DU</code>), host ping, probe latency, 1-click Repair, and 5x @ 60s Auto-Mount.
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <img src="screenshots/11_service_stacks.png" alt="Service Stacks Explorer" width="100%"/><br/>
-      <b>Service Stacks Explorer</b> — Fleet-wide categorization of Web, DB, NFS, NTP, DHCP, DNS, WSGI/ASGI, and Flask/Django workloads including RIDAM &amp; GeoEntity tags.
+      <b>Service Stacks &amp; Discovery</b> — Categorized fleet view across Web, DB, NFS, NTP, DHCP, DNS, Gunicorn/Uvicorn/uWSGI, Flask/Django, and critical <code>ridam</code> / <code>geoentity</code> workloads.
     </td>
     <td width="50%" align="center">
       <img src="screenshots/06_alerts_center.png" alt="Alerts Center" width="100%"/><br/>
-      <b>Alerts Center</b> — Grouped critical &amp; warning triage across Stale Mounts, Root Disk saturation, Memory pressure, Thermal spikes, Offline hosts, and RIDAM/GeoEntity failures.
+      <b>Grouped Alerts Center</b> — Consolidated triage across Stale Mounts, Root Storage limits, Memory pressure, Thermal spikes, Offline hosts, and RIDAM/GeoEntity failures.
     </td>
   </tr>
 </table>
 
----
+<div align="center">
+  <img src="assets/pulse_divider.svg" alt="" width="100%"/>
+</div>
 
-### Binary Archive Diagnostics & Interactive REST API Explorer
+## Diagnostics, Archives & REST API Explorer
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="screenshots/13_diagnostics.png" alt="Archives & Database Health Diagnostics" width="100%"/><br/>
-      <b>Diagnostics &amp; Archive Health</b> — Track live DB size vs reclaimed <code>.bin</code> archives, trigger immediate archival or SQLite <code>VACUUM</code>, and export CSV/ZIP archives.
+      <img src="screenshots/13_diagnostics.png" alt="Archive and Database Health Diagnostics" width="100%"/><br/>
+      <b>Binary Archive &amp; DB Diagnostics</b> — Inspect live DB vs compressed <code>.bin</code> archive volume metrics, trigger on-demand archival or SQLite <code>VACUUM</code>, and export CSV/ZIP archives.
     </td>
     <td width="50%" align="center">
-      <img src="screenshots/14_api_explorer.png" alt="REST API Explorer Studio" width="100%"/><br/>
-      <b>Interactive API Explorer (102 Endpoints)</b> — Filter by HTTP method, bind server placeholders, run smoke test assertions, copy cURL snippets, and inspect highlighted JSON.
+      <img src="screenshots/14_api_explorer.png" alt="Interactive REST API Explorer" width="100%"/><br/>
+      <b>Interactive API Explorer (102 Endpoints)</b> — Category/method filters, target host context binding, smoke-test assertions (<code>ASSERT PASS</code>), one-click <code>cURL</code> copy, and formatted JSON output.
     </td>
   </tr>
 </table>
 
----
+<div align="center">
+  <img src="assets/pulse_divider.svg" alt="" width="100%"/>
+</div>
 
 ## System Architecture
+
+<div align="center">
+  <img src="assets/architecture_flow.svg" alt="Animated System Architecture & Telemetry Dataflow" width="100%"/>
+</div>
+
+<details>
+<summary><b>View Text Mermaid Source Diagram</b></summary>
 
 ```mermaid
 flowchart LR
@@ -218,6 +261,8 @@ flowchart LR
     AL -- "POST /push-alert" --> WH
 ```
 
+</details>
+
 ---
 
 ## Project Structure
@@ -242,7 +287,8 @@ server-monitor/
 │   └── config.example.json       # Sample agent configuration
 ├── scripts/
 │   └── check_hidden_mount_data.sh# Standalone bind-mount diagnostic helper for hidden files under mount points
-├── screenshots/                  # Dashboard screenshots showcased in README.md
+├── assets/                       # Custom animated SVG banners, architecture & mount-pipeline visuals
+├── screenshots/                  # Captured PNG dashboard frames & animated Three.js / tour GIF reels
 ├── templates/
 │   └── index.html                # Single-page dashboard shell & modal templates
 └── static/
