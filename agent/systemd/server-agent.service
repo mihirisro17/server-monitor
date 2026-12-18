@@ -1,0 +1,17 @@
+[Unit]
+Description=Server Monitor Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/server-agent
+Environment=AGENT_CONFIG=/etc/monitor-agent/config.json
+ExecStart=/usr/bin/python3 /opt/server-agent/agent.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

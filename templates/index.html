@@ -1,0 +1,1631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Server Monitor</title>
+    <link rel="icon" type="image/x-icon" href="/server_monitor/static/favicon.ico" />
+    <link rel="stylesheet" href="/server_monitor/static/css/style.css?v={{ cache_bust }}" />
+    <link rel="stylesheet" href="/server_monitor/static/css/all.min.css?v={{ cache_bust }}" />
+    <script src="/server_monitor/static/js/chart.min.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/highchart.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/exporting.js?v={{ cache_bust }}"></script>
+  </head>
+  <body class="theme-dark">
+    <!-- ═══════════════ CENTERED 3D TELEMETRY LOADER ═══════════════ -->
+    <div id="sm-3d-loader" class="sm-3d-loader" role="status" aria-live="polite">
+      <div class="sm-3d-card">
+        <div class="sm-3d-scene">
+          <div class="sm-3d-floor"></div>
+          <div class="sm-3d-ring sm-ring-1"><i></i></div>
+          <div class="sm-3d-ring sm-ring-2"><i></i></div>
+          <div class="sm-3d-ring sm-ring-3"><i></i></div>
+          <div class="sm-3d-cube">
+            <div class="sm-face front"><i class="fas fa-server"></i></div>
+            <div class="sm-face back"><i class="fas fa-microchip"></i></div>
+            <div class="sm-face right"><i class="fas fa-network-wired"></i></div>
+            <div class="sm-face left"><i class="fas fa-hdd"></i></div>
+            <div class="sm-face top"><i class="fas fa-satellite-dish"></i></div>
+            <div class="sm-face bottom"></div>
+          </div>
+          <div class="sm-3d-core-glow"></div>
+        </div>
+        <div class="sm-3d-caption" id="sm-3d-caption">Syncing Live Fleet Telemetry</div>
+        <div class="sm-3d-progress"><span class="sm-3d-progress-bar"></span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SIDEBAR ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-server"></i></div>
+        <h2>Server Monitor</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="overview"
+          ><i class="fas fa-chart-pie"></i><span>Overview</span></a
+        >
+        <a href="#" class="nav-item" data-page="dashboard"
+          ><i class="fas fa-tachometer-alt"></i><span>Servers</span></a
+        >
+        <a href="#" class="nav-item" data-page="alerts"
+          ><i class="fas fa-bell"></i><span>Alerts</span
+          ><span class="badge" id="alert-badge">0</span></a
+        >
+        <a href="#" class="nav-item" data-page="analytics"
+          ><i class="fas fa-chart-line"></i><span>Analytics</span></a
+        >
+        <a href="#" class="nav-item" data-page="custom-view"
+          ><i class="fas fa-columns"></i><span>Custom View</span></a
+        >
+        <a href="#" class="nav-item" data-page="mounts"
+          ><i class="fas fa-hdd"></i><span>Mounts Portal</span></a
+        >
+        <a href="#" class="nav-item" data-page="services"
+          ><i class="fas fa-cubes"></i><span>Service Stacks</span></a
+        >
+        <a href="#" class="nav-item" data-page="diagnostics"
+          ><i class="fas fa-stethoscope"></i><span>Diagnostics</span></a
+        >
+        <a href="#" class="nav-item" data-page="settings"
+          ><i class="fas fa-cog"></i><span>Settings</span></a
+        >
+        <a href="#" class="nav-item" data-page="manual"
+          ><i class="fas fa-book-open"></i><span>User Manual</span></a
+        >
+      </nav>
+      <hr class="sidebar-divider" />
+      <button class="sidebar-action-btn" onclick="openAgentsPanel()">
+        <i class="fas fa-robot"></i><span>Manage Agents</span>
+      </button>
+      <button class="sidebar-action-btn power-btn" onclick="openPowerControlModal()">
+        <i class="fas fa-power-off"></i><span>Power Control</span>
+      </button>
+      <button class="sidebar-action-btn api-btn" onclick="openApiExplorerModal()">
+        <i class="fas fa-code"></i><span>API Explorer</span>
+      </button>
+    </aside>
+
+    <!-- ═══════════════ MAIN ═══════════════ -->
+    <main class="main-content">
+      <header class="header">
+        <button class="sidebar-toggle" id="sidebarToggle">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="header-center">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input
+              type="text"
+              id="serverSearch"
+              placeholder="Search servers…"
+            />
+          </div>
+          <div class="preset-bar" id="preset-bar">
+            <button class="btn-secondary btn-xs" onclick="openPresetsModal()" title="Manage & toggle your personal view presets">
+              <i class="fas fa-sliders-h"></i> Presets <span id="preset-status-pill" class="preset-pill-off">OFF</span>
+            </button>
+            <button class="btn-secondary btn-xs tab-guide-trigger" id="tab-guide-btn" onclick="openTabDirectoryDrawer()" title="Open Tab & Feature Directory Drawer">
+              <i class="fas fa-map-signs"></i> Tab Guide
+            </button>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="theme-switcher">
+            <button class="theme-btn" data-theme="dark" title="Dark">
+              <i class="fas fa-moon"></i>
+            </button>
+            <button class="theme-btn" data-theme="light" title="Light">
+              <i class="fas fa-sun"></i>
+            </button>
+            <button class="theme-btn" data-theme="blue" title="Blue">
+              <i class="fas fa-water"></i>
+            </button>
+            <button class="theme-btn" data-theme="purple" title="Purple">
+              <i class="fas fa-gem"></i>
+            </button>
+          </div>
+          <div class="time-display">
+            <i class="far fa-clock"></i><span id="current-time">--:--:--</span>
+          </div>
+          <button class="notify-btn" id="alertNotifyBtn">
+            <i class="fas fa-bell"></i>
+            <span class="notify-count" id="alertNotifyCount">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ── FLEET OVERVIEW PAGE (FIRST TAB) ── -->
+      <div class="page-content active" id="overview-page">
+        <div class="page-header-row">
+          <h2 class="page-title"><i class="fas fa-chart-pie"></i> Fleet Health Overview</h2>
+          <div class="page-actions-row">
+            <button type="button" class="btn-secondary btn-sm rack-map-launch-btn" onclick="openRackTopologyModal()" title="Interactive Datacenter Room, Rack &amp; U-Slot Visualization">
+              <i class="fas fa-server"></i> Room &amp; Rack Map
+            </button>
+            <select id="ov-hours" onchange="loadFleetOverview()">
+              <option value="6">Last 6h</option>
+              <option value="24" selected>Last 24h</option>
+              <option value="48">Last 48h</option>
+              <option value="168">Last 7d</option>
+            </select>
+            <button class="btn-primary btn-sm" onclick="loadFleetOverview(true)">
+              <i class="fas fa-sync"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="ov-verdict-banner" class="ov-verdict-banner healthy">
+          <div class="sm-skel-wave" aria-label="Loading fleet telemetry">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="sm-skel-line" style="width:240px;height:14px"></div>
+        </div>
+
+        <div id="ov-kpis" class="mounts-kpi-grid"></div>
+
+        <div id="ov-filtered-spotlight" class="ov-filtered-spotlight" style="display:none"></div>
+
+        <!-- ── Netdata-style Node Status Bar & Interactive Hex Map ── -->
+        <div id="ov-status-strip" class="ov-status-strip"></div>
+
+        <div class="ov-noc-card ov-hex-section" style="margin-bottom:14px">
+          <div class="ov-hex-toolbar">
+            <div class="ov-hex-filter-item">
+              <label>Search</label>
+              <input type="text" id="ov-hex-search" placeholder="Node name or IP…" oninput="renderOverviewHexGrid()" autocomplete="off" />
+            </div>
+            <div class="ov-hex-filter-item">
+              <label>Group by</label>
+              <select id="ov-hex-groupby" onchange="renderOverviewHexGrid()">
+                <option value="none">None</option>
+                <option value="group">Group</option>
+                <option value="room">Room</option>
+              </select>
+            </div>
+            <div class="ov-hex-filter-item">
+              <label>Color by</label>
+              <select id="ov-hex-colorby" onchange="renderOverviewHexGrid()">
+                <option value="status">Status</option>
+                <option value="cpu">CPU Load</option>
+                <option value="memory">Memory %</option>
+                <option value="disk">Disk %</option>
+              </select>
+            </div>
+            <div class="ov-hex-legend" id="ov-hex-legend"></div>
+          </div>
+          <div id="ov-hex-grid" class="ov-hex-grid"></div>
+        </div>
+
+        <!-- ── Alert Intelligence Split Row (like Netdata Nodes w/ Most Alerts + Recent Activity) ── -->
+        <div class="ov-intel-split" style="margin-bottom:14px">
+          <div class="ov-noc-card">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-chart-bar"></i> Nodes with Most Alerts (7d)</h4>
+              <span class="ov-noc-sub">Warning vs Critical</span>
+            </div>
+            <div id="ov-bar-top-alert-nodes" style="height:210px"></div>
+            <div id="ov-top-alert-nodes-table"></div>
+          </div>
+          <div class="ov-noc-card">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-bolt"></i> Recent Activity &amp; Top Alerts</h4>
+              <button type="button" class="btn-secondary btn-xs" onclick="goOverviewPage('alerts')">View all →</button>
+            </div>
+            <div id="ov-top-alerts-panel"></div>
+          </div>
+        </div>
+
+        <!-- ── NOC Multi-Column Widget Grid ── -->
+        <div class="ov-noc-grid">
+          <!-- Col 1, Row 1: HeatMap / Fleet Health -->
+          <div class="ov-noc-card ov-area-heat">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-th"></i> HeatMap</h4>
+              <span class="ov-noc-sub">Fleet status blocks</span>
+            </div>
+            <div class="ov-heat-body">
+              <div id="ov-pie-health" class="ov-mini-chart" style="height:190px"></div>
+              <div id="ov-noc-heattiles" class="ov-heat-tiles"></div>
+            </div>
+          </div>
+
+          <!-- Col 2, Row 1: Availability & Mounts Summary -->
+          <div class="ov-noc-card ov-area-avail">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-check-double"></i> Availability Summary</h4>
+              <span class="ov-noc-sub">Hosts &amp; mounts</span>
+            </div>
+            <div class="ov-avail-split">
+              <div id="ov-noc-avail-nums" class="ov-avail-nums"></div>
+              <div id="ov-bar-avail" class="ov-mini-chart" style="height:190px;flex:1;min-width:110px"></div>
+            </div>
+          </div>
+
+          <!-- Col 3, Rows 1-2 (Tall): Infrastructure Snapshot -->
+          <div class="ov-noc-card ov-area-snapshot">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-sitemap"></i> Infrastructure Snapshot</h4>
+              <span class="ov-noc-sub">By Room / Group</span>
+            </div>
+            <div id="ov-noc-snapshot" class="ov-snapshot-wrap"></div>
+          </div>
+
+          <!-- Col 4, Row 1: Volumes with most Disk Usage -->
+          <div class="ov-noc-card ov-area-volumes">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-hdd"></i> Volumes with Most Disk Usage</h4>
+              <span class="ov-noc-sub">Utilization (%)</span>
+            </div>
+            <div id="ov-noc-volumes" class="ov-rank-wrap"></div>
+          </div>
+
+          <!-- Col 5, Rows 1-2 (Tall): Recent Alarms -->
+          <div class="ov-noc-card ov-area-alarms">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-bell"></i> Recent Alarms</h4>
+              <span id="ov-alarms-badge" class="ov-noc-sub">Active &amp; recent</span>
+            </div>
+            <div id="ov-pie-alerts" class="ov-mini-chart" style="height:175px"></div>
+            <div id="ov-noc-alarms" class="ov-alarm-feed"></div>
+          </div>
+
+          <!-- Col 1, Row 2: Devices by Memory Utilization -->
+          <div class="ov-noc-card ov-area-mem">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-memory"></i> Devices by Memory Utilization</h4>
+              <span class="ov-noc-sub">Top servers</span>
+            </div>
+            <div id="ov-noc-mem-rank" class="ov-rank-wrap"></div>
+          </div>
+
+          <!-- Col 2, Row 2: Interfaces & Mount Latency -->
+          <div class="ov-noc-card ov-area-net">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-network-wired"></i> Interfaces &amp; Mount Health</h4>
+              <span class="ov-noc-sub">Traffic / Errors / Latency</span>
+            </div>
+            <div id="ov-noc-net-rank" class="ov-net-feed"></div>
+          </div>
+
+          <!-- Col 4, Row 2: Devices by CPU Utilization -->
+          <div class="ov-noc-card ov-area-cpu">
+            <div class="ov-noc-head">
+              <h4><i class="fas fa-microchip"></i> Devices by CPU Utilization</h4>
+              <span class="ov-noc-sub">Load &amp; Avg %</span>
+            </div>
+            <div id="ov-noc-cpu-rank" class="ov-rank-wrap"></div>
+          </div>
+        </div>
+
+        <div class="ov-charts-line-grid" style="margin-top:14px">
+          <div class="chart-card">
+            <h4><i class="fas fa-chart-line"></i> Fleet Average CPU, Memory &amp; Storage</h4>
+            <div id="ov-line-fleet" style="height:260px"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-server"></i> Per-Server CPU Trend</h4>
+            <div id="ov-line-servers" style="height:260px"></div>
+          </div>
+        </div>
+
+        <div class="chart-card" style="margin-top:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <h4 style="margin:0"><i class="fas fa-building"></i> Room &amp; Location Distribution + Inventory</h4>
+            <button type="button" class="btn-secondary btn-xs rack-map-launch-btn" onclick="openRackTopologyModal()">
+              <i class="fas fa-th-large"></i> Open Physical Rack View
+            </button>
+          </div>
+          <div id="ov-room-temps" class="ov-room-temps-bar"></div>
+          <div class="ov-loc-table-split">
+            <div id="ov-pie-locations" style="height:240px"></div>
+            <div id="ov-fleet-table"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DASHBOARD PAGE ── -->
+      <div class="page-content" id="dashboard-page">
+        <div class="stats-overview">
+          <div class="stat-card clickable" onclick="filterServers('all')">
+            <div class="stat-icon"><i class="fas fa-server"></i></div>
+            <div class="stat-body">
+              <h3 id="total-servers">0</h3>
+              <p>Total Servers</p>
+            </div>
+          </div>
+          <div class="stat-card clickable" onclick="filterServers('online')">
+            <div class="stat-icon success">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-body">
+              <h3 id="online-servers">0</h3>
+              <p>Online</p>
+            </div>
+          </div>
+          <div class="stat-card clickable" onclick="filterServers('alerts')">
+            <div class="stat-icon danger">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-body">
+              <h3 id="alert-servers">0</h3>
+              <p>Alerts</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon info"><i class="fas fa-microchip"></i></div>
+            <div class="stat-body">
+              <h3 id="avg-cpu">0%</h3>
+              <p>Avg CPU</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon warning"><i class="fas fa-memory"></i></div>
+            <div class="stat-body">
+              <h3 id="avg-memory">0%</h3>
+              <p>Avg Memory</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon storage"><i class="fas fa-hdd"></i></div>
+            <div class="stat-body">
+              <h3 id="avg-storage">0%</h3>
+              <p>Avg Storage</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtered view -->
+        <div id="filtered-view" style="display: none">
+          <div class="filtered-header">
+            <button class="btn-back" onclick="closeFilteredView()">
+              <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h2 id="filtered-title">Servers</h2>
+          </div>
+          <div id="filtered-servers-container"></div>
+        </div>
+
+        <!-- Main server grid -->
+        <div id="servers-container">
+          <div class="sm-skel-grid">
+            <div class="sm-skel-card"></div>
+            <div class="sm-skel-card"></div>
+            <div class="sm-skel-card"></div>
+            <div class="sm-skel-card"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALERTS PAGE ── -->
+      <div class="page-content" id="alerts-page">
+        <div class="alerts-top-bar">
+          <div class="alerts-title-wrap">
+            <h2 class="page-title" style="margin-bottom:0"><i class="fas fa-bell"></i> System Alerts</h2>
+            <div class="alerts-summary-pills" id="alerts-summary-pills"></div>
+          </div>
+          <div class="alerts-controls">
+            <div class="alerts-seg-group" role="group" aria-label="Group alerts by">
+              <button type="button" class="alerts-seg-btn active" data-alert-group="type" title="Group alerts by alert category">
+                <i class="fas fa-layer-group"></i> By Alert
+              </button>
+              <button type="button" class="alerts-seg-btn" data-alert-group="host" title="Group alerts by host/server">
+                <i class="fas fa-server"></i> By Host
+              </button>
+              <button type="button" class="alerts-seg-btn" data-alert-group="flat" title="Show flat list">
+                <i class="fas fa-list"></i> Flat
+              </button>
+            </div>
+            <div class="alerts-seg-group" role="group" aria-label="Filter by severity">
+              <button type="button" class="alerts-seg-btn active" data-alert-sev="all">All</button>
+              <button type="button" class="alerts-seg-btn" data-alert-sev="critical">Critical</button>
+              <button type="button" class="alerts-seg-btn" data-alert-sev="warning">Warning</button>
+            </div>
+            <div class="alerts-search-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" id="alerts-search-input" placeholder="Filter host or alert…" autocomplete="off" />
+            </div>
+            <div class="alerts-collapse-btns" id="alerts-collapse-btns">
+              <button type="button" class="alerts-tool-btn" id="alerts-expand-all-btn" title="Expand all groups">
+                <i class="fas fa-plus-square"></i> Expand All
+              </button>
+              <button type="button" class="alerts-tool-btn" id="alerts-collapse-all-btn" title="Collapse all groups">
+                <i class="fas fa-minus-square"></i> Collapse All
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="alerts-container"></div>
+      </div>
+
+      <!-- ── ANALYTICS PAGE ── -->
+      <div class="page-content" id="analytics-page">
+        <h2 class="page-title"><i class="fas fa-chart-line"></i> Analytics</h2>
+        <div class="analytics-controls">
+          <div id="analytics-single-wrap" class="analytics-server-wrap">
+            <select id="analytics-server-select" onchange="loadAnalytics()">
+              <option value="">Select a server…</option>
+            </select>
+          </div>
+          <div id="analytics-multi-wrap" class="analytics-server-wrap" style="display:none">
+            <div id="analytics-multi-select" class="multi-server-picker"></div>
+          </div>
+          <select id="analytics-hours" onchange="refreshAnalyticsView()">
+            <option value="6">Last 6h</option>
+            <option value="24" selected>Last 24h</option>
+            <option value="48">Last 48h</option>
+            <option value="168">Last 7d</option>
+            <option value="720">Last 30d</option>
+            <option value="0">Full History (All)</option>
+          </select>
+          <button class="btn-secondary analytics-compare-btn" id="analytics-compare-toggle" onclick="toggleAnalyticsCompare()" title="Compare multiple servers on same chart">
+            <i class="fas fa-layer-group"></i> Compare
+          </button>
+          <button class="btn-secondary" onclick="exportAnalyticsCSV()" title="Export loaded telemetry history as CSV">
+            <i class="fas fa-download"></i> Export CSV
+          </button>
+          <button class="btn-primary" onclick="refreshAnalyticsView()">
+            <i class="fas fa-sync"></i> Refresh
+          </button>
+        </div>
+        <div id="analytics-kpi-strip" class="analytics-kpi-strip"></div>
+        <div class="analytics-grid">
+          <div class="chart-card">
+            <h4><i class="fas fa-microchip"></i> CPU Usage (%)</h4>
+            <div id="analytics-cpu-chart"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-memory"></i> Memory Usage (%)</h4>
+            <div id="analytics-mem-chart"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-hdd"></i> Root Storage (%)</h4>
+            <div id="analytics-sto-chart"></div>
+          </div>
+        </div>
+
+        <div class="analytics-grid" style="margin-top:14px">
+          <div class="chart-card">
+            <h4><i class="fas fa-network-wired"></i> Network Throughput (MB/s)</h4>
+            <div id="analytics-net-chart"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-tachometer-alt"></i> Load Average (1m)</h4>
+            <div id="analytics-load-chart"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-thermometer-half"></i> Thermal Peak (&deg;C)</h4>
+            <div id="analytics-temp-chart"></div>
+          </div>
+        </div>
+
+        <!-- ── Room-Wise Thermal Analytics (Full History + Live Rack Breakdown) ── -->
+        <div id="analytics-room-kpi-strip" class="analytics-room-kpis" style="margin-top:16px"></div>
+        <div class="chart-card" style="margin-top:14px">
+          <div class="an-card-head">
+            <h4><i class="fas fa-temperature-high"></i> Room-Wise Temperature Full History (&deg;C)</h4>
+            <div class="an-head-controls">
+              <div id="analytics-room-window-pills" class="an-mini-pills">
+                <button type="button" class="an-mini-pill" data-room-hours="24" onclick="setRoomTempWindow(24)">24h</button>
+                <button type="button" class="an-mini-pill" data-room-hours="168" onclick="setRoomTempWindow(168)">7d</button>
+                <button type="button" class="an-mini-pill" data-room-hours="720" onclick="setRoomTempWindow(720)">30d</button>
+                <button type="button" class="an-mini-pill active" data-room-hours="0" onclick="setRoomTempWindow(0)">Full History</button>
+              </div>
+              <select id="analytics-room-temp-metric" class="an-mini-select" onchange="renderRoomTempTrendOnly()" title="Switch room temperature metric">
+                <option value="avg_sensor_c" selected>Avg Hardware Sensor</option>
+                <option value="peak_temp_c">Peak Hotspot Temp</option>
+                <option value="band">Avg + Min/Peak Range</option>
+                <option value="avg_inlet_c">IPMI Inlet Air</option>
+                <option value="avg_gpu_c">GPU Core Temp</option>
+              </select>
+              <button type="button" class="an-mini-pill" onclick="exportRoomTempCSV()" title="Download room temperature history as CSV">
+                <i class="fas fa-download"></i> CSV
+              </button>
+            </div>
+          </div>
+          <div id="analytics-room-history-meta" class="an-room-history-meta"></div>
+          <div id="analytics-room-temp-chart"></div>
+        </div>
+        <div class="analytics-extra-grid">
+          <div class="chart-card">
+            <div class="an-card-head">
+              <h4><i class="fas fa-warehouse"></i> Room &amp; Rack Thermal Distribution</h4>
+              <div id="analytics-room-filter-pills" class="an-mini-pills"></div>
+            </div>
+            <div id="analytics-room-rack-chart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="an-card-head">
+              <h4><i class="fas fa-fire"></i> Server Thermal Leaderboard (Live)</h4>
+              <span class="an-type-pill">Click any host to inspect</span>
+            </div>
+            <div id="analytics-room-thermal-table" class="an-table-tall"></div>
+          </div>
+        </div>
+
+        <div class="analytics-extra-grid">
+          <div class="chart-card">
+            <h4><i class="fas fa-project-diagram"></i> Fleet Resource Quadrant (Live CPU vs Memory)</h4>
+            <div id="analytics-fleet-quadrant"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-exchange-alt"></i> Live Fleet I/O Leaders (Network &amp; Disk MB/s)</h4>
+            <div id="analytics-io-top-chart"></div>
+          </div>
+        </div>
+
+        <!-- ── GPU Cluster + NFS Latency & Storage Hotspots ── -->
+        <div class="analytics-extra-grid">
+          <div class="chart-card">
+            <div class="an-card-head">
+              <h4><i class="fas fa-microchip"></i> GPU Cluster Telemetry (Util, VRAM &amp; Thermal)</h4>
+              <span id="analytics-gpu-badge" class="an-type-pill">Loading…</span>
+            </div>
+            <div id="analytics-gpu-cluster-chart"></div>
+            <div id="analytics-gpu-summary" class="an-table-compact" style="margin-top:10px"></div>
+          </div>
+          <div class="chart-card">
+            <div class="an-card-head">
+              <h4><i class="fas fa-hdd"></i> <span id="analytics-infra-title">NFS Mount Latency (ms)</span></h4>
+              <div id="analytics-infra-mode-pills" class="an-mini-pills">
+                <button type="button" class="an-mini-pill active" data-infra-mode="nfs" onclick="setAnalyticsInfraMode('nfs')">NFS Latency</button>
+                <button type="button" class="an-mini-pill" data-infra-mode="storage" onclick="setAnalyticsInfraMode('storage')">Root Storage</button>
+              </div>
+            </div>
+            <div id="analytics-nfs-latency-chart"></div>
+            <div id="analytics-nfs-storage-list" class="an-table-compact" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="analytics-extra-grid">
+          <div class="chart-card">
+            <h4><i class="fas fa-heartbeat"></i> Server Health Scores (7d)</h4>
+            <div id="analytics-health-chart" style="margin-bottom:12px"></div>
+            <div id="analytics-health-scores" class="an-table-compact"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-exclamation-triangle"></i> Alert Trends &amp; History (30d)</h4>
+            <div id="analytics-alerts-chart" style="margin-bottom:12px"></div>
+            <div id="analytics-alert-trends" class="an-table-compact"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MOUNTS PORTAL PAGE ── -->
+      <div class="page-content" id="mounts-page">
+        <div class="page-header-row">
+          <h2 class="page-title"><i class="fas fa-hdd"></i> Mounts Analysis Portal</h2>
+          <div class="page-actions-row">
+            <button class="btn-secondary btn-sm" id="mounts-daily-toggle-btn" onclick="toggleDailyAutoMount()" title="Daily automatic 5-attempt automount @ 1-minute interval"><i class="fas fa-calendar-check"></i> Daily Auto: ON (5x @ 1m)</button>
+            <button class="btn-secondary" onclick="mountsScanAll()"><i class="fas fa-search"></i> Scan All Fstabs</button>
+            <button class="btn-secondary" onclick="mountsSyncAll()"><i class="fas fa-sync"></i> Sync All Now</button>
+            <button class="btn-warning" onclick="mountsAutoMountPrompt('ALL', 'ALL')"><i class="fas fa-redo"></i> Auto-Mount All (5x @ 1m)</button>
+          </div>
+        </div>
+        <div id="mounts-kpis" class="mounts-kpi-grid"></div>
+        <div class="chart-card mnt-collapsible-card collapsed" id="mounts-comparison-card" style="margin-bottom: 16px">
+          <div class="mnt-collapse-head" onclick="toggleMountCompareCollapse()">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <i class="fas fa-chevron-right mnt-collapse-chev" id="mounts-compare-chev"></i>
+              <h4 style="margin:0"><i class="fas fa-columns"></i> Host-to-Host Mount Comparison</h4>
+              <span class="mnt-badge mnt-muted" id="mounts-compare-summary">Click to expand &amp; select hosts</span>
+            </div>
+            <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-secondary)" onclick="event.stopPropagation()">
+              <input type="checkbox" id="mounts-compare-diff-only" onchange="renderMountsComparison()" /> Show differences &amp; unhealthy only
+            </label>
+          </div>
+          <div class="mnt-collapse-body" id="mounts-comparison-body">
+            <div id="mounts-compare-host-picker" class="mnt-host-picker"></div>
+            <div id="mounts-comparison-wrap"></div>
+          </div>
+        </div>
+        <div class="mnt-list-toolbar">
+          <div class="alerts-search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="mounts-host-search" placeholder="Filter host or IP…" oninput="filterMountServerCards()" autocomplete="off" />
+          </div>
+          <div class="page-actions-row">
+            <button type="button" class="btn-secondary btn-xs" onclick="mountsSetAllExpanded(true)"><i class="fas fa-plus-square"></i> Expand All</button>
+            <button type="button" class="btn-secondary btn-xs" onclick="mountsSetAllExpanded(false)"><i class="fas fa-minus-square"></i> Collapse All</button>
+          </div>
+        </div>
+        <div id="mounts-servers-list"></div>
+        <div class="chart-card" style="margin-top: 18px">
+          <h4><i class="fas fa-history"></i> Recent Mount &amp; Repair Operation Logs</h4>
+          <div id="mounts-op-logs"></div>
+        </div>
+      </div>
+
+      <!-- ── SERVICE STACKS PAGE (Web / DB / NTP / DHCP / DNS / WSGI / Flask / Django) ── -->
+      <div class="page-content" id="services-page">
+        <div class="page-header-row">
+          <div>
+            <h2 class="page-title" style="margin-bottom:4px"><i class="fas fa-cubes"></i> Service Stacks &amp; Infrastructure Discovery</h2>
+            <p class="dim" style="font-size:12px">Discover Web Servers (Nginx, Apache, Tomcat), Databases (PostgreSQL, MySQL, MongoDB, Redis), NFS Servers, NTP, DHCP, DNS, Gunicorn / Uvicorn / uWSGI, and Flask / Django apps (with <b>geoentity</b> &amp; <b>ridam</b> app naming) — both <b>Service-Wise</b> across all servers and <b>Server-Wise</b> per host.</p>
+          </div>
+          <div class="page-actions-row">
+            <div class="ss-view-switch" role="group" aria-label="Service Stacks View Mode">
+              <button type="button" class="ss-view-btn active" id="ss-mode-service" onclick="ssSetViewMode('service')">
+                <i class="fas fa-layer-group"></i> Service-Wise (All Servers)
+              </button>
+              <button type="button" class="ss-view-btn" id="ss-mode-server" onclick="ssSetViewMode('server')">
+                <i class="fas fa-server"></i> Server-Wise (Per Host)
+              </button>
+            </div>
+            <button type="button" class="btn-primary btn-sm" id="ss-scan-all-btn" onclick="ssScanFleet('ALL')" title="Push OTA 2.1.0 if needed and run live process/socket/framework scan on all online servers">
+              <i class="fas fa-satellite-dish"></i> Scan All Servers Now
+            </button>
+            <button type="button" class="btn-secondary btn-sm" onclick="loadServiceStacksPage(true)">
+              <i class="fas fa-sync"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="ss-ota-banner" class="ss-ota-banner" style="display:none"></div>
+        <div id="ss-scan-status" class="ss-scan-toast" style="display:none"></div>
+        <div id="ss-kpis" class="ss-kpi-grid"></div>
+
+        <div class="chart-card ss-filter-card">
+          <div class="ss-toolbar-top">
+            <div class="ss-cat-pills" id="ss-cat-pills">
+              <button type="button" class="ss-cat-pill active" data-cat="all" onclick="ssSetCategory('all')"><i class="fas fa-asterisk"></i> All Stacks</button>
+              <button type="button" class="ss-cat-pill" data-cat="web" onclick="ssSetCategory('web')"><i class="fas fa-globe"></i> Web Servers</button>
+              <button type="button" class="ss-cat-pill" data-cat="database" onclick="ssSetCategory('database')"><i class="fas fa-database"></i> Databases</button>
+              <button type="button" class="ss-cat-pill" data-cat="nfs" onclick="ssSetCategory('nfs')"><i class="fas fa-hdd"></i> NFS Server</button>
+              <button type="button" class="ss-cat-pill" data-cat="ntp" onclick="ssSetCategory('ntp')"><i class="fas fa-clock"></i> NTP</button>
+              <button type="button" class="ss-cat-pill" data-cat="dhcp" onclick="ssSetCategory('dhcp')"><i class="fas fa-ethernet"></i> DHCP</button>
+              <button type="button" class="ss-cat-pill" data-cat="dns" onclick="ssSetCategory('dns')"><i class="fas fa-sitemap"></i> DNS</button>
+              <button type="button" class="ss-cat-pill" data-cat="wsgi" onclick="ssSetCategory('wsgi')"><i class="fas fa-cogs"></i> Gunicorn / Uvicorn / WSGI</button>
+              <button type="button" class="ss-cat-pill" data-cat="framework" onclick="ssSetCategory('framework')"><i class="fas fa-code"></i> Flask / Django</button>
+            </div>
+            <div class="ss-toolbar-controls">
+              <div class="alerts-search-wrap" style="min-width:240px">
+                <i class="fas fa-search"></i>
+                <input type="text" id="ss-search" placeholder="Filter server, IP, nginx, postgres, nfs, flask, django, geoentity, ridam, port…" oninput="ssOnFilterChange()" autocomplete="off" />
+              </div>
+              <select id="ss-status-filter" onchange="ssOnFilterChange()" title="Filter instance health state">
+                <option value="all">All Statuses</option>
+                <option value="running">Running Only</option>
+                <option value="failed">Failed Only</option>
+              </select>
+              <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--text-secondary)" title="Hide Ubuntu default systemd-timesyncd clients so actual NTP servers stand out">
+                <input type="checkbox" id="ss-hide-clients" checked onchange="ssOnFilterChange()" /> Hide timesyncd clients
+              </label>
+              <button type="button" class="btn-secondary btn-xs" onclick="ssExpandAll(true)"><i class="fas fa-plus-square"></i> Expand All</button>
+              <button type="button" class="btn-secondary btn-xs" onclick="ssExpandAll(false)"><i class="fas fa-minus-square"></i> Collapse All</button>
+            </div>
+          </div>
+          <div id="ss-tech-chips" class="ss-tech-chips"></div>
+        </div>
+
+        <div id="ss-main-body"></div>
+      </div>
+
+      <!-- ── DIAGNOSTICS PAGE ── -->
+      <div class="page-content" id="diagnostics-page">
+        <div class="page-header-row">
+          <h2 class="page-title"><i class="fas fa-stethoscope"></i> Diagnostics, Network &amp; Archives</h2>
+          <a href="/server_monitor/api/endpoints_info" target="_blank" class="btn-secondary" style="text-decoration:none">
+            <i class="fas fa-book"></i> API Explorer
+          </a>
+        </div>
+        <div class="diag-subtabs" id="diag-subtabs">
+          <button class="diag-subtab active" data-diag="mesh"><i class="fas fa-project-diagram"></i> Network Mesh</button>
+          <button class="diag-subtab" data-diag="crashes"><i class="fas fa-bomb"></i> Crashes &amp; Reboots</button>
+          <button class="diag-subtab" data-diag="logs-gpu"><i class="fas fa-terminal"></i> Logs, GPU &amp; Temps</button>
+          <button class="diag-subtab" data-diag="users"><i class="fas fa-user-shield"></i> SSH User Tracking</button>
+          <button class="diag-subtab" data-diag="audit"><i class="fas fa-clipboard-list"></i> Audit Logs</button>
+          <button class="diag-subtab" data-diag="archives"><i class="fas fa-archive"></i> Archives &amp; Export</button>
+        </div>
+        <div id="diag-content" class="diag-content"></div>
+      </div>
+
+      <!-- ── SETTINGS PAGE ── -->
+      <div class="page-content" id="settings-page">
+        <h2 class="page-title"><i class="fas fa-cog"></i> Settings</h2>
+        <div class="settings-container">
+          <div class="setting-group">
+            <h3>Refresh Interval</h3>
+            <select id="refresh-interval">
+              <option value="5">5 seconds</option>
+              <option value="15">15 seconds</option>
+              <option value="30" selected>30 seconds</option>
+              <option value="60">1 minute</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <h3>Alert Thresholds</h3>
+            <div class="threshold-inputs">
+              <label
+                >CPU Warning (%):
+                <input
+                  type="number"
+                  id="cpu-warning"
+                  value="75"
+                  min="0"
+                  max="100"
+              /></label>
+              <label
+                >CPU Critical (%):
+                <input
+                  type="number"
+                  id="cpu-critical"
+                  value="90"
+                  min="0"
+                  max="100"
+              /></label>
+              <label
+                >Memory Warning (%):
+                <input
+                  type="number"
+                  id="mem-warning"
+                  value="75"
+                  min="0"
+                  max="100"
+              /></label>
+              <label
+                >Memory Critical (%):
+                <input
+                  type="number"
+                  id="mem-critical"
+                  value="90"
+                  min="0"
+                  max="100"
+              /></label>
+            </div>
+          </div>
+          <div class="setting-group">
+            <h3>Display &amp; Tutorial Options</h3>
+            <label class="checkbox-label"
+              ><input type="checkbox" id="show-offline" checked /> Show offline
+              servers</label
+            >
+            <label class="checkbox-label"
+              ><input type="checkbox" id="compact-view" /> Compact view</label
+            >
+            <label class="checkbox-label"
+              ><input type="checkbox" id="tutorial-enabled" checked onchange="setTutorialEnabled(this.checked)" /> Show Welcome &amp; Guided Tutorial for first-time visitors</label
+            >
+            <div class="page-actions-row" style="margin-top:10px">
+              <button type="button" class="btn-secondary btn-sm" onclick="startGuidedTour(true)">
+                <i class="fas fa-route"></i> Launch Guided Tour
+              </button>
+              <button type="button" class="btn-secondary btn-sm" onclick="openUserManual()">
+                <i class="fas fa-book-open"></i> Open User Manual
+              </button>
+              <button type="button" class="btn-secondary btn-sm" onclick="resetOnboardingTutorial()">
+                <i class="fas fa-redo"></i> Reset First-Time Welcome
+              </button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <h3>Bootstrap Token</h3>
+            <p class="setting-hint">
+              Set <code>AGENT_BOOTSTRAP_TOKEN</code> env var on your Flask
+              server. Use it when deploying agents.
+            </p>
+            <code class="install-cmd"
+              >export AGENT_BOOTSTRAP_TOKEN="your-long-random-secret"</code
+            >
+          </div>
+          <button class="btn-primary" onclick="saveSettings()">
+            <i class="fas fa-save"></i> Save Settings
+          </button>
+
+          <div class="setting-group" style="margin-top: 10px">
+            <h3><i class="fas fa-shield-alt"></i> Power Control Admin Credentials</h3>
+            <p class="setting-hint">
+              Required when restarting or shutting down single or multiple servers.
+              Default ID is <code>admin</code> (or <code>POWER_ADMIN_ID</code> / <code>POWER_ADMIN_PASS</code> env vars).
+            </p>
+            <div class="threshold-inputs">
+              <label>Current Admin ID
+                <input type="text" id="pw-cur-id" placeholder="admin" />
+              </label>
+              <label>Current Password
+                <input type="password" id="pw-cur-pass" placeholder="current password" />
+              </label>
+              <label>New Admin ID (optional)
+                <input type="text" id="pw-new-id" placeholder="leave blank to keep" />
+              </label>
+              <label>New Password (min 4 chars)
+                <input type="password" id="pw-new-pass" placeholder="new password" />
+              </label>
+            </div>
+            <button class="btn-secondary btn-sm" style="margin-top: 12px" onclick="updatePowerCredentials()">
+              <i class="fas fa-key"></i> Update Power Credentials
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── USER MANUAL PAGE ── -->
+      <div class="page-content" id="manual-page"></div>
+
+      <!-- ── CUSTOM VIEW BUILDER & DRAG-MERGE CANVAS ── -->
+      <div class="page-content" id="custom-view-page">
+        <div class="page-header-row">
+          <div>
+            <h2 class="page-title" style="margin-bottom:4px"><i class="fas fa-columns"></i> Custom View Builder</h2>
+            <p class="dim" style="font-size:12px">Select Hosts, Entities, and Chart/Table type → click <b>Apply</b> → click <b>Add Another</b> to stack more → drag cards onto each other to <b>Merge</b> (with Side-by-Side table comparison).</p>
+          </div>
+          <div class="page-actions-row">
+            <select id="cv-hours" onchange="loadCustomView()">
+              <option value="6">Trend: 6h</option>
+              <option value="24" selected>Trend: 24h</option>
+              <option value="48">Trend: 48h</option>
+              <option value="168">Trend: 7d</option>
+            </select>
+            <select id="cv-canvas-cols" onchange="cvSetCanvasCols(this.value)" title="Canvas grid columns">
+              <option value="auto">Grid: Auto</option>
+              <option value="1">Grid: 1 Column</option>
+              <option value="2" selected>Grid: 2 Columns</option>
+              <option value="3">Grid: 3 Columns</option>
+            </select>
+            <button type="button" class="btn-secondary btn-sm" onclick="saveCurrentCustomView()" title="Save customized canvas layout">
+              <i class="fas fa-bookmark"></i> Save View
+            </button>
+            <button type="button" class="btn-danger btn-sm" onclick="cvClearCanvas()" title="Clear all widgets from canvas">
+              <i class="fas fa-trash-alt"></i> Clear Canvas
+            </button>
+          </div>
+        </div>
+
+        <div id="cv-saved-bar" class="cv-saved-bar"></div>
+
+        <!-- ── WIDGET BUILDER (Locks on Apply; Reset & Add Another to add more) ── -->
+        <div id="cv-builder-wrap" class="cv-builder-wrap">
+          <div class="cv-builder-3grid">
+            <div class="chart-card cv-builder-card">
+              <div class="cv-card-head">
+                <h4><i class="fas fa-server"></i> 1. Select Hosts <span id="cv-host-count" class="cv-count-pill">0</span></h4>
+                <div class="cv-mini-actions">
+                  <button type="button" class="btn-secondary btn-xs cv-ctrl" onclick="cvSelectHosts('all')">All</button>
+                  <button type="button" class="btn-secondary btn-xs cv-ctrl" onclick="cvSelectHosts('online')">Online</button>
+                  <button type="button" class="btn-secondary btn-xs cv-ctrl" onclick="cvSelectHosts('none')">Clear</button>
+                </div>
+              </div>
+              <div class="cv-filter-row">
+                <input type="text" id="cv-host-search" class="cv-ctrl" placeholder="Filter servers..." oninput="renderCustomViewPickers()" />
+                <select id="cv-group-filter" class="cv-ctrl" onchange="renderCustomViewPickers()">
+                  <option value="all">All Groups / Rooms</option>
+                </select>
+              </div>
+              <div id="cv-hosts-picker" class="cv-chip-grid"></div>
+            </div>
+
+            <div class="chart-card cv-builder-card">
+              <div class="cv-card-head">
+                <h4><i class="fas fa-layer-group"></i> 2. Select Entities <span id="cv-entity-count" class="cv-count-pill">0</span></h4>
+                <div class="cv-mini-actions">
+                  <button type="button" class="btn-secondary btn-xs cv-ctrl" onclick="cvSelectEntities('all')">All</button>
+                  <button type="button" class="btn-secondary btn-xs cv-ctrl" onclick="cvSelectEntities('none')">Clear</button>
+                </div>
+              </div>
+              <div id="cv-entities-picker" class="cv-entity-grid"></div>
+              <div class="cv-filter-row" style="margin-top:8px">
+                <input type="text" id="cv-entity-filter" class="cv-ctrl" placeholder="Optional filter (e.g. /home, docker, eth0)..." />
+              </div>
+            </div>
+
+            <div class="chart-card cv-builder-card">
+              <div class="cv-card-head">
+                <h4><i class="fas fa-chart-pie"></i> 3. Select Chart / View <span id="cv-chart-count" class="cv-count-pill">0</span></h4>
+                <div class="cv-mini-actions">
+                  <button type="button" class="btn-secondary btn-xs cv-ctrl" onclick="cvSelectCharts('all')">All</button>
+                  <button type="button" class="btn-secondary btn-xs cv-ctrl" onclick="cvSelectCharts('none')">Clear</button>
+                </div>
+              </div>
+              <div id="cv-charts-picker" class="cv-entity-grid"></div>
+              <div class="cv-filter-row" style="margin-top:8px">
+                <input type="text" id="cv-widget-title" class="cv-ctrl" placeholder="Custom widget title (optional)..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="cv-apply-bar">
+            <div id="cv-builder-status" class="cv-builder-status">
+              <i class="fas fa-sliders-h"></i> Choose Hosts, Entities, and Chart/Table view above, then click <b>Apply</b>.
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" id="cv-apply-btn" class="btn-primary btn-sm" onclick="cvApplyWidget()">
+                <i class="fas fa-check"></i> Apply &amp; Add to Screen
+              </button>
+              <button type="button" id="cv-new-btn" class="btn-secondary btn-sm" onclick="cvUnlockForAnother()" style="display:none">
+                <i class="fas fa-plus"></i> Add Another Widget
+              </button>
+              <button type="button" id="cv-unlock-edit-btn" class="btn-secondary btn-xs" onclick="cvUnlockKeepSelections()" style="display:none" title="Re-enable current selections to tweak & apply again">
+                <i class="fas fa-unlock"></i> Unlock Current
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── DRAGGABLE & MERGEABLE WIDGET CANVAS ── -->
+        <div id="cv-canvas-hint" class="cv-canvas-hint" style="display:none">
+          <span><i class="fas fa-arrows-alt"></i> <b>Tip:</b> Drag any widget onto another widget to <b>Merge</b> them together, or drag onto a slot divider to reorder.</span>
+          <span id="cv-widget-count-lbl" class="mono"></span>
+        </div>
+        <div id="cv-canvas" class="cv-canvas-grid cols-2"></div>
+      </div>
+    </main>
+
+    <!-- ═══════════════ SERVER DETAIL MODAL ═══════════════ -->
+    <div id="server-modal" class="modal">
+      <div class="modal-content large">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <h2 id="modal-server-name">Server Details</h2>
+            <div id="modal-server-switcher"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn-warning btn-xs" onclick="modalPowerAction('reboot')" title="Reboot this server">
+              <i class="fas fa-redo"></i> Reboot
+            </button>
+            <button class="btn-danger btn-xs" onclick="modalPowerAction('shutdown')" title="Shutdown this server">
+              <i class="fas fa-power-off"></i> Shutdown
+            </button>
+            <button class="close-btn" onclick="closeModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body-split">
+          <div class="modal-tabs" role="tablist" aria-orientation="vertical" aria-label="Server Detail Sections">
+            <div class="tab active" data-tab="overview" role="tab" tabindex="0" aria-selected="true">
+              <i class="fas fa-tachometer-alt"></i><span>Overview</span><kbd class="tab-kbd">1</kbd>
+            </div>
+            <div class="tab" data-tab="alerts" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-exclamation-triangle"></i><span>Alerts</span><span id="modal-tab-alert-badge" class="badge" style="display:none;margin-left:auto">0</span>
+            </div>
+            <div class="tab" data-tab="storage" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-hdd"></i><span>Disks</span><kbd class="tab-kbd">2</kbd>
+            </div>
+            <div class="tab" data-tab="mounts" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-folder-open"></i><span>Mounts</span><kbd class="tab-kbd">3</kbd>
+            </div>
+            <div class="tab" data-tab="processes" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-th-list"></i><span>Processes</span><kbd class="tab-kbd">4</kbd>
+            </div>
+            <div class="tab" data-tab="services" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-cogs"></i><span>Services</span><kbd class="tab-kbd">5</kbd>
+            </div>
+            <div class="tab" data-tab="network" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-network-wired"></i><span>Network</span><kbd class="tab-kbd">6</kbd>
+            </div>
+            <div class="tab" data-tab="sessions" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-user-clock"></i><span>Sessions</span><kbd class="tab-kbd">7</kbd>
+            </div>
+            <div class="tab" data-tab="diagnostics" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-terminal"></i><span>Logs &amp; Crash</span><kbd class="tab-kbd">8</kbd>
+            </div>
+            <div class="tab" data-tab="history" role="tab" tabindex="-1" aria-selected="false">
+              <i class="fas fa-chart-area"></i><span>History</span><kbd class="tab-kbd">9</kbd>
+            </div>
+            <div class="modal-kbd-hint">
+              <span><kbd>↑</kbd><kbd>↓</kbd> Tabs</span>
+              <span><kbd>[</kbd><kbd>]</kbd> Host</span>
+              <span><kbd>Esc</kbd> Close</span>
+            </div>
+          </div>
+          <div class="modal-tab-panels">
+            <div id="overview-tab" class="tab-content active" role="tabpanel"></div>
+            <div id="alerts-tab" class="tab-content" role="tabpanel"></div>
+            <div id="storage-tab" class="tab-content" role="tabpanel"></div>
+            <div id="mounts-tab" class="tab-content" role="tabpanel"></div>
+            <div id="processes-tab" class="tab-content" role="tabpanel"></div>
+            <div id="services-tab" class="tab-content" role="tabpanel"></div>
+            <div id="network-tab" class="tab-content" role="tabpanel"></div>
+            <div id="sessions-tab" class="tab-content" role="tabpanel"></div>
+            <div id="diagnostics-tab" class="tab-content" role="tabpanel"></div>
+            <div id="history-tab" class="tab-content" role="tabpanel">
+          <div class="history-grid">
+            <div class="history-chart-card">
+              <div class="hc-label">
+                <i class="fas fa-microchip" style="color: #667eea"></i> CPU
+              </div>
+              <div id="hc-cpu"></div>
+            </div>
+            <div class="history-chart-card">
+              <div class="hc-label">
+                <i class="fas fa-memory" style="color: #06b6d4"></i> Memory
+              </div>
+              <div id="hc-mem"></div>
+            </div>
+            <div class="history-chart-card">
+              <div class="hc-label">
+                <i class="fas fa-hdd" style="color: #10b981"></i> Storage
+              </div>
+              <div id="hc-sto"></div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ ALERT NOTIFY MODAL ═══════════════ -->
+    <div id="alertNotifyModal" class="alert-notify-modal" style="display: none">
+      <div class="alert-notify-content">
+        <div class="alert-notify-header">
+          <div class="alert-notify-title">
+            <i class="fas fa-bell"></i> Active Alerts
+          </div>
+          <div class="alert-notify-stats">
+            <span>Servers: <strong id="totalServersCount">0</strong></span>
+            <span>Alerting: <strong id="alertServersCount">0</strong></span>
+          </div>
+          <button class="alert-notify-close">&times;</button>
+        </div>
+        <div id="alertNotifyList" class="alert-notify-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ AGENTS PANEL MODAL ═══════════════ -->
+    <div id="agents-modal" class="modal-overlay" style="display: none">
+      <div class="agents-panel">
+        <!-- Header -->
+        <div class="agents-header">
+          <div class="agents-title-row">
+            <div class="agents-icon"><i class="fas fa-robot"></i></div>
+            <div>
+              <div class="agents-title">Manage Servers</div>
+              <div class="agents-subtitle">
+                Token generated here → copied to install command → agent
+                self-registers
+              </div>
+            </div>
+          </div>
+          <button onclick="closeAgentsPanel()" class="close-btn">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- ── STEP 1: Add Server form ── -->
+        <div class="ap-add-server-section">
+          <div class="ap-section-label">
+            <span class="ap-step-badge">1</span>
+            <span>Add a new server — generate its token here</span>
+          </div>
+          <div class="ap-add-form">
+            <div class="ap-form-row" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+              <div class="ap-form-field">
+                <label><i class="fas fa-tag"></i> Server Name</label>
+                <input
+                  id="ap-new-name"
+                  type="text"
+                  placeholder="e.g. prod-db-01"
+                />
+              </div>
+              <div class="ap-form-field">
+                <label><i class="fas fa-network-wired"></i> Server IP</label>
+                <input
+                  id="ap-new-ip"
+                  type="text"
+                  placeholder="e.g. 192.168.3.10"
+                />
+              </div>
+              <div class="ap-form-field">
+                <label><i class="fas fa-user"></i> SSH User</label>
+                <input
+                  id="ap-new-sshuser"
+                  type="text"
+                  placeholder="sac"
+                  value="sac"
+                />
+              </div>
+              <div class="ap-form-field">
+                <label><i class="fas fa-lock"></i> SSH Password (sudo)</label>
+                <div class="pw-field-wrap">
+                  <input
+                    id="ap-new-sshpass"
+                    type="password"
+                    placeholder="sudo password"
+                  />
+                  <button
+                    class="pw-toggle-btn"
+                    type="button"
+                    onclick="apTogglePw()"
+                    title="Show/hide password"
+                  >
+                    <i class="fas fa-eye" id="ap-pw-eye"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="ap-form-row" style="margin-top: 10px">
+              <div class="ap-form-field">
+                <label><i class="fas fa-id-badge"></i> Server ID / Asset Tag</label>
+                <input
+                  id="ap-new-assetid"
+                  type="text"
+                  placeholder="e.g. SRV-101"
+                />
+              </div>
+              <div class="ap-form-field">
+                <label><i class="fas fa-door-open"></i> Room Number</label>
+                <input
+                  id="ap-new-room"
+                  type="text"
+                  placeholder="e.g. Room-204"
+                />
+              </div>
+              <div class="ap-form-field">
+                <label><i class="fas fa-server"></i> Rack Number</label>
+                <input
+                  id="ap-new-rack"
+                  type="text"
+                  placeholder="e.g. Rack-B3"
+                />
+              </div>
+              <div class="ap-form-field">
+                <label><i class="fas fa-layer-group"></i> Group</label>
+                <select id="ap-new-group">
+                  <option value="default">default</option>
+                  <option value="data">data</option>
+                  <option value="gpus">gpus</option>
+                  <option value="deployment">deployment</option>
+                  <option value="staging">staging</option>
+                  <option value="development">development</option>
+                  <option value="nginx">nginx</option>
+                </select>
+              </div>
+            </div>
+            <div class="ap-form-row" style="margin-top: 10px">
+              <div class="ap-form-field">
+                <label><i class="fas fa-sync-alt"></i> Refresh Interval</label>
+                <select id="ap-new-interval">
+                  <option value="5">5s</option>
+                  <option value="10">10s</option>
+                  <option value="15">15s</option>
+                  <option value="30" selected>30s</option>
+                  <option value="60">60s</option>
+                  <option value="120">2 min</option>
+                  <option value="300">5 min</option>
+                </select>
+              </div>
+              <div class="ap-form-field">
+                <label>&nbsp;</label>
+                <span class="dim" style="font-size:11px;line-height:1.3">Test SSH &amp; sudo before installing</span>
+              </div>
+              <div class="ap-form-field ap-form-field-btn">
+                <label>&nbsp;</label>
+                <button class="btn-test" id="ap-test-btn" onclick="apTestSSH()">
+                  <i class="fas fa-plug"></i> Test Connection
+                </button>
+              </div>
+              <div class="ap-form-field ap-form-field-btn">
+                <label>&nbsp;</label>
+                <button
+                  class="btn-primary"
+                  id="ap-provision-btn"
+                  onclick="apProvision()"
+                  disabled
+                >
+                  <i class="fas fa-rocket"></i> Install Agent
+                </button>
+              </div>
+              <div
+                id="ap-ssh-status"
+                class="ap-ssh-status"
+                style="display: none"
+              ></div>
+            </div>
+          </div>
+
+          <!-- ── Live install terminal ── -->
+          <div
+            id="ap-install-terminal"
+            class="ap-terminal"
+            style="display: none"
+          >
+            <div class="ap-terminal-header">
+              <div class="ap-terminal-title">
+                <span class="ap-terminal-dot red"></span>
+                <span class="ap-terminal-dot yellow"></span>
+                <span class="ap-terminal-dot green"></span>
+                <span
+                  style="margin-left: 10px; font-size: 12px; color: #94a3b8"
+                >
+                  <i class="fas fa-terminal"></i> Install Log —
+                  <span id="ap-terminal-host"></span>
+                </span>
+              </div>
+              <div id="ap-terminal-status" class="ap-terminal-status running">
+                <i class="fas fa-spinner fa-spin"></i> Installing…
+              </div>
+            </div>
+            <div id="ap-terminal-body" class="ap-terminal-body"></div>
+          </div>
+
+          <!-- ── STEP 2: Token result (shown after provision) ── -->
+          <div
+            id="ap-token-result"
+            class="ap-token-result"
+            style="display: none"
+          ></div>
+
+          <div class="ap-step2-hint">
+            <span class="ap-step-badge">2</span>
+            Copy the install command above and run it on your server. The agent
+            registers itself automatically — no SSH needed after that.
+          </div>
+        </div>
+
+        <!-- ── Agent list ── -->
+        <div class="agents-list-section">
+          <div class="agents-list-header">
+            <div class="agents-list-title">
+              <i class="fas fa-server"></i> Servers
+              <span class="ap-count-badge" id="ap-count">0</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="btn-secondary btn-xs" onclick="apPushOtaAll()" title="Push latest agent.py OTA update to all online agents">
+                <i class="fas fa-cloud-upload-alt"></i> OTA Sync All
+              </button>
+              <button class="btn-icon" onclick="apLoadAgents()" title="Refresh">
+                <i class="fas fa-sync"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Column labels -->
+          <div class="agent-list-cols">
+            <span>Server</span>
+            <span>Metrics</span>
+            <span>Interval (crontab)</span>
+            <span>Actions</span>
+          </div>
+
+          <div id="ap-agent-list" class="agents-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ GENERIC OUTPUT MODAL (Mount Diagnose / Crash Evidence) ═══════════════ -->
+    <div id="diag-output-modal" class="modal" style="display: none">
+      <div class="modal-content large" style="max-width: 860px">
+        <div class="modal-header">
+          <h2 id="diag-modal-title">Output</h2>
+          <button class="close-btn" onclick="document.getElementById('diag-output-modal').style.display='none'">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div id="diag-modal-body" style="padding: 18px; max-height: 75vh; overflow-y: auto"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ VIEW PRESETS MODAL ═══════════════ -->
+    <div id="presets-modal" class="modal-overlay" style="display: none">
+      <div class="agents-panel" style="max-width: 780px">
+        <div class="agents-header">
+          <div class="agents-title-row">
+            <div class="agents-icon"><i class="fas fa-layer-group"></i></div>
+            <div>
+              <div class="agents-title">View Presets (Personal)</div>
+              <div class="agents-subtitle">
+                Private to your browser session — other users cannot see your presets. Toggle Presets ON/OFF or choose an active preset below.
+              </div>
+            </div>
+          </div>
+          <button onclick="closePresetsModal()" class="close-btn">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="pr-toggle-strip">
+          <label class="pr-switch-wrap" title="Enable or disable preset filtering across the portal">
+            <input type="checkbox" id="pr-master-toggle" onchange="togglePresetsEnabled(this.checked)" />
+            <span class="pr-switch-slider"></span>
+            <span class="pr-switch-text">Presets Filter: <b id="pr-master-state">OFF</b></span>
+          </label>
+          <select id="active-preset-select" class="preset-select" style="flex:1;min-width:190px" onchange="onSelectPreset(this.value)">
+            <option value="">All Servers (No Preset)</option>
+          </select>
+          <button type="button" class="btn-secondary btn-xs" onclick="togglePresetsEnabled(false);closePresetsModal()">
+            <i class="fas fa-power-off"></i> Turn OFF
+          </button>
+        </div>
+
+        <div class="ap-add-server-section">
+          <div class="ap-section-label">
+            <span class="ap-step-badge"><i class="fas fa-plus" style="font-size:10px"></i></span>
+            <span id="pr-form-title">Create New Preset</span>
+          </div>
+          <input type="hidden" id="pr-edit-id" value="" />
+          <div class="ap-form-row" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+            <div class="ap-form-field">
+              <label><i class="fas fa-tag"></i> Preset Name</label>
+              <input id="pr-name" type="text" placeholder="e.g. Production Mounts" />
+            </div>
+            <div class="ap-form-field">
+              <label><i class="fas fa-compass"></i> Landing View</label>
+              <select id="pr-landing">
+                <option value="overview">Overview (Charts &amp; Summary)</option>
+                <option value="dashboard">Servers (Dashboard Grid)</option>
+                <option value="mounts">Mounts Portal (Mounts Only)</option>
+                <option value="services">Service Stacks</option>
+                <option value="analytics">Analytics</option>
+                <option value="diagnostics">Diagnostics</option>
+                <option value="alerts">Alerts</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top: 12px">
+            <div class="ap-form-field">
+              <label><i class="fas fa-eye"></i> Apply Filter To Sections</label>
+              <div class="preset-checks-row">
+                <label class="checkbox-label"><input type="checkbox" id="pr-sec-dashboard" checked /> Dashboard &amp; Alerts</label>
+                <label class="checkbox-label"><input type="checkbox" id="pr-sec-mounts" checked /> Mounts Portal</label>
+                <label class="checkbox-label"><input type="checkbox" id="pr-sec-services" checked /> Service Stacks</label>
+                <label class="checkbox-label"><input type="checkbox" id="pr-sec-analytics" checked /> Analytics</label>
+                <label class="checkbox-label"><input type="checkbox" id="pr-sec-diagnostics" checked /> Diagnostics</label>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 10px">
+            <div class="ap-form-field">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <label style="margin:0"><i class="fas fa-server"></i> Select Servers</label>
+                <span style="display:flex;gap:6px">
+                  <button type="button" class="btn-secondary btn-xs" onclick="presetSelectAllServers(true)">Select All</button>
+                  <button type="button" class="btn-secondary btn-xs" onclick="presetSelectAllServers(false)">Clear</button>
+                </span>
+              </div>
+              <div id="pr-servers-picker" class="preset-servers-grid"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px">
+            <label class="checkbox-label" style="margin:0">
+              <input type="checkbox" id="pr-default" /> Set as default view when opening portal
+            </label>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn-secondary btn-sm" id="pr-cancel-edit" style="display:none" onclick="resetPresetForm()">Cancel Edit</button>
+              <button type="button" class="btn-primary btn-sm" onclick="savePreset()"><i class="fas fa-save"></i> Save Preset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agents-list-section">
+          <div class="agents-list-header">
+            <div class="agents-list-title"><i class="fas fa-bookmark"></i> Saved Presets</div>
+            <button type="button" class="btn-secondary btn-xs" onclick="onSelectPreset('')">Show All Servers</button>
+          </div>
+          <div id="pr-saved-list" class="agents-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ POWER CONTROL MODAL (Single / Multi-Server) ═══════════════ -->
+    <div id="power-modal" class="modal-overlay" style="display: none">
+      <div class="agents-panel" style="max-width: 760px">
+        <div class="agents-header">
+          <div class="agents-title-row">
+            <div class="agents-icon" style="color:var(--danger);border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.12)">
+              <i class="fas fa-power-off"></i>
+            </div>
+            <div>
+              <div class="agents-title">Server Power Control (Reboot / Shutdown)</div>
+              <div class="agents-subtitle">
+                Requires Admin ID &amp; Password verification. Supports single or multiple servers.
+              </div>
+            </div>
+          </div>
+          <button onclick="closePowerControlModal()" class="close-btn">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="ap-add-server-section">
+          <div class="ap-form-row" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+            <div class="ap-form-field">
+              <label><i class="fas fa-bolt"></i> Power Action</label>
+              <select id="pwr-action">
+                <option value="reboot">Reboot Server(s)</option>
+                <option value="shutdown">Shutdown (Power Off)</option>
+              </select>
+            </div>
+            <div class="ap-form-field">
+              <label><i class="fas fa-user-shield"></i> Admin ID</label>
+              <input type="text" id="pwr-admin-id" placeholder="admin" />
+            </div>
+            <div class="ap-form-field">
+              <label><i class="fas fa-key"></i> Admin Password</label>
+              <input type="password" id="pwr-admin-pass" placeholder="Enter password" />
+            </div>
+          </div>
+
+          <div style="margin-top: 12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <label style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em">
+                <i class="fas fa-server"></i> Target Server(s)
+              </label>
+              <span style="display:flex;gap:6px">
+                <button type="button" class="btn-secondary btn-xs" onclick="powerSelectServers('online')">Online Only</button>
+                <button type="button" class="btn-secondary btn-xs" onclick="powerSelectServers('all')">Select All</button>
+                <button type="button" class="btn-secondary btn-xs" onclick="powerSelectServers('none')">Clear</button>
+              </span>
+            </div>
+            <div id="pwr-servers-picker" class="preset-servers-grid"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap">
+            <span class="dim" style="font-size:11px"><i class="fas fa-exclamation-triangle" style="color:var(--warning)"></i> Authenticated actions execute immediately on selected online hosts.</span>
+            <button type="button" class="btn-danger btn-sm" id="pwr-exec-btn" onclick="executePowerAction()">
+              <i class="fas fa-power-off"></i> Execute Power Action
+            </button>
+          </div>
+          <div id="pwr-result-box" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ API EXPLORER & TEST SUITE MODAL ═══════════════ -->
+    <div id="api-explorer-modal" class="modal-overlay" style="display: none">
+      <div class="agents-panel api-explorer-panel">
+        <div class="agents-header">
+          <div class="agents-title-row">
+            <div class="agents-icon" style="color:var(--info);border-color:rgba(6,182,212,.35);background:rgba(6,182,212,.12)">
+              <i class="fas fa-code"></i>
+            </div>
+            <div>
+              <div class="agents-title">API Explorer &amp; Interactive Test Cases</div>
+              <div class="agents-subtitle">
+                Inspect all portal endpoints, load ready-to-run test cases with live assertions, or execute the safe API smoke suite
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select id="api-exp-host" class="api-ctx-select" onchange="apiOnHostChange()" title="Target server context for placeholders &amp; test payloads"></select>
+            <button type="button" class="btn-primary btn-sm" id="api-run-suite-btn" onclick="apiRunAllSafeTests()">
+              <i class="fas fa-vial"></i> Run Safe Test Suite
+            </button>
+            <a href="/server_monitor/api/endpoints_info" target="_blank" class="btn-secondary btn-sm" style="text-decoration:none" title="Open full standalone API Explorer page">
+              <i class="fas fa-external-link-alt"></i> Full Page
+            </a>
+            <button onclick="closeApiExplorerModal()" class="close-btn" title="Close API Explorer">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="api-exp-split">
+          <div class="api-exp-sidebar">
+            <div class="api-exp-filter-bar">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
+                <span class="api-box-label" style="margin-bottom:0">Endpoints</span>
+                <span id="api-exp-count" class="api-count-badge">0</span>
+              </div>
+              <input type="text" id="api-exp-search" placeholder="Search path, category, description..." oninput="apiFilterEndpoints()" />
+              <div id="api-exp-mfilters" class="api-mfilters">
+                <button type="button" class="api-mf active" data-m="ALL" onclick="apiSetMethodFilter('ALL', this)">ALL</button>
+                <button type="button" class="api-mf" data-m="GET" onclick="apiSetMethodFilter('GET', this)">GET</button>
+                <button type="button" class="api-mf" data-m="POST" onclick="apiSetMethodFilter('POST', this)">POST</button>
+                <button type="button" class="api-mf" data-m="PUT" onclick="apiSetMethodFilter('PUT', this)">PUT</button>
+                <button type="button" class="api-mf" data-m="DELETE" onclick="apiSetMethodFilter('DELETE', this)">DEL</button>
+              </div>
+            </div>
+            <div id="api-exp-list" class="api-exp-list"></div>
+          </div>
+
+          <div class="api-exp-runner">
+            <div class="api-testcases-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                <div class="api-box-label" style="margin-bottom:0"><i class="fas fa-flask"></i> Test Cases &amp; Quick Presets</div>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="btn-secondary btn-xs" onclick="apiCopyUrl()" title="Copy resolved full URL"><i class="fas fa-link"></i> Copy URL</button>
+                  <button type="button" class="btn-secondary btn-xs" onclick="apiCopyCurl()" title="Copy executable cURL command"><i class="fas fa-terminal"></i> Copy cURL</button>
+                </div>
+              </div>
+              <div id="api-tc-pills" class="api-tc-pills"></div>
+            </div>
+
+            <div class="api-req-bar">
+              <select id="api-req-method" class="api-method-select" onchange="apiToggleBodyEditor()">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+              <input type="text" id="api-req-url" class="api-url-input" placeholder="/server_monitor/api/status" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter') apiRunCurrentTest()" />
+              <button type="button" class="btn-primary btn-sm" id="api-send-btn" onclick="apiRunCurrentTest()" title="Send request (Ctrl/Cmd + Enter)">
+                <i class="fas fa-play"></i> Send Request
+              </button>
+            </div>
+
+            <div id="api-req-body-wrap" class="api-body-wrap" style="display:none">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <div class="api-box-label" style="margin-bottom:0"><i class="fas fa-code"></i> Request JSON Payload</div>
+                <button type="button" class="btn-secondary btn-xs" onclick="apiFormatBodyJson()"><i class="fas fa-align-left"></i> Format JSON</button>
+              </div>
+              <textarea id="api-req-body" rows="4" spellcheck="false" placeholder='{"key":"value"}' onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter') apiRunCurrentTest()"></textarea>
+            </div>
+
+            <div id="api-tc-expect" class="api-tc-expect"></div>
+            <div id="api-req-history" class="api-hist-strip"></div>
+
+            <div class="api-res-header">
+              <span><i class="fas fa-terminal"></i> Response &amp; Test Result</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span id="api-res-meta" class="api-res-meta">Ready</span>
+                <button type="button" class="btn-secondary btn-xs" onclick="apiCopyResponse()" title="Copy raw response output"><i class="fas fa-copy"></i> Copy JSON</button>
+              </div>
+            </div>
+            <pre id="api-res-output" class="api-res-output">Select an endpoint or test case on the left, or click "Run Safe Test Suite" above.</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ DATACENTER ROOM & RACK TOPOLOGY MODAL ═══════════════ -->
+    <div id="rack-topology-modal" class="modal-overlay rt-modal-overlay" style="display: none">
+      <div class="agents-panel rt-panel">
+        <div class="agents-header">
+          <div class="agents-title-row">
+            <div class="agents-icon" style="color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)">
+              <i class="fas fa-server"></i>
+            </div>
+            <div>
+              <div class="agents-title">Datacenter Room &amp; Rack Elevation Map</div>
+              <div class="agents-subtitle">
+                Interactive physical layout by Room, Rack cabinet, and U-slot · Click any blade to inspect live telemetry or alerts
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn-secondary btn-xs" onclick="refreshRackTopology()" title="Refresh live server telemetry">
+              <i class="fas fa-sync"></i> Refresh
+            </button>
+            <button onclick="closeRackTopologyModal()" class="close-btn" title="Close">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="rt-toolbar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="rt-view-switch">
+              <button type="button" class="rt-view-btn active" id="rt-btn-3d" onclick="rtSetViewMode('3d')">
+                <i class="fas fa-cube"></i> 3D Walkthrough
+              </button>
+              <button type="button" class="rt-view-btn" id="rt-btn-2d" onclick="rtSetViewMode('2d')">
+                <i class="fas fa-th-list"></i> 2D Rack Sheet
+              </button>
+            </div>
+            <div id="rt-room-tabs" class="rt-pill-row"></div>
+          </div>
+          <div class="rt-controls-right">
+            <input type="text" id="rt-search" class="rt-search-inp" placeholder="Highlight node, IP, group…" oninput="renderRackTopology()" autocomplete="off" />
+            <select id="rt-color-mode" class="rt-select" onchange="renderRackTopology()" title="Color chassis by metric">
+              <option value="status">Color: Health Status</option>
+              <option value="cpu">Color: CPU Load %</option>
+              <option value="memory">Color: Memory %</option>
+              <option value="temp">Color: Peak Temp (°C)</option>
+            </select>
+            <label class="rt-toggle-lbl" id="rt-full-frame-wrap" style="display:none" title="Show empty U-slots between servers in each rack">
+              <input type="checkbox" id="rt-full-frame" onchange="renderRackTopology()" /> Full U-Elevation
+            </label>
+          </div>
+        </div>
+
+        <div id="rt-kpis" class="rt-kpi-strip"></div>
+        <div id="rt-3d-floor" class="rt3d-floor"></div>
+        <div id="rt-floor" class="rt-floor" style="display:none"></div>
+      </div>
+    </div>
+
+    <script src="/server_monitor/static/js/monitor.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/alerts.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/agents.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/analytics.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/three.min.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/rack3d.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/service_stacks.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/features.js?v={{ cache_bust }}"></script>
+    <script src="/server_monitor/static/js/onboarding.js?v={{ cache_bust }}"></script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+# Persistent runtime data & SQLite databases (stored outside git)
+*.db
+*.db-shm
+*.db-wal
+monitor.db*
+data/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Build / packaging artifacts
+agent/build/
+agent/dist/
+
+# Logs, environment secrets & OS junk
+*.log
+.env
+.DS_Store
+Thumbs.db

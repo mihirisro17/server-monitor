@@ -1,0 +1,5 @@
+{
+  "central_url": "http://127.0.0.1:5000",
+  "token": "replace-with-provisioned-agent-token",
+  "poll_interval": 30
+}
