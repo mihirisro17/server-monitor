@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 460" width="1160" height="460" role="img" aria-label="VEDAS Server Monitor Animated Architecture Diagram">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060b16"/>
+      <stop offset="100%" stop-color="#0b1325"/>
+    </linearGradient>
+    <filter id="pGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Fiber conduit paths -->
+    <path id="c_ag1_ctrl" d="M 310,148 C 362,148 368,140 420,140"/>
+    <path id="c_ag2_ctrl" d="M 310,312 C 362,312 368,236 420,236"/>
+    <path id="c_ctrl_ag_cmd" d="M 420,308 C 366,308 364,344 310,344"/>
+
+    <path id="c_ctrl_db" d="M 740,126 C 792,126 792,110 845,110"/>
+    <path id="c_ctrl_twin" d="M 740,196 C 792,196 792,204 845,204"/>
+    <path id="c_ctrl_ui" d="M 740,268 C 792,268 792,298 845,298"/>
+    <path id="c_ctrl_sock" d="M 740,356 C 792,356 792,392 845,392"/>
+    <style>
+      .sans { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @keyframes dashFlow { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+      @keyframes dashRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 48; } }
+      .fiber { stroke-dasharray: 6 6; animation: dashFlow 1.6s linear infinite; }
+      .fiberRev { stroke-dasharray: 5 7; animation: dashRev 1.9s linear infinite; }
+    </style>
+  </defs>
+
+  <rect x="1.5" y="1.5" width="1157" height="457" rx="16" fill="url(#archBg)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Top Header Bar -->
+  <text x="28" y="34" font-size="13" font-weight="800" fill="#f1f5f9" letter-spacing="1.2" class="mono">REAL-TIME SYSTEM ARCHITECTURE &amp; CONTROL PLANE FLOW</text>
+  <text x="1132" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b" class="mono">Flask · SQLAlchemy WAL · Binary Archives · Three.js</text>
+  <line x1="28" y1="48" x2="1132" y2="48" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Connecting Fibers (rendered behind cards) -->
+  <use href="#c_ag1_ctrl" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2" class="fiber"/>
+  <use href="#c_ag2_ctrl" fill="none" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="2" class="fiber"/>
+  <use href="#c_ctrl_ag_cmd" fill="none" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="1.8" class="fiberRev"/>
+  <use href="#c_ctrl_db" fill="none" stroke="#10b981" stroke-opacity="0.6" stroke-width="2" class="fiber"/>
+  <use href="#c_ctrl_twin" fill="none" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="2" class="fiber"/>
+  <use href="#c_ctrl_ui" fill="none" stroke="#8b5cf6" stroke-opacity="0.6" stroke-width="2" class="fiber"/>
+  <use href="#c_ctrl_sock" fill="none" stroke="#f43f5e" stroke-opacity="0.6" stroke-width="2" class="fiber"/>
+
+  <!-- Column Labels -->
+  <text x="173" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="#7dd3fc" letter-spacing="1" class="mono">1. MANAGED FLEET (24+ SERVERS)</text>
+  <text x="580" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="#c4b5fd" letter-spacing="1" class="mono">2. CENTRAL FLASK CONTROL PLANE</text>
+  <text x="984" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="#6ee7b7" letter-spacing="1" class="mono">3. STORAGE, TWIN &amp; CONSUMERS</text>
+
+  <!-- COL 1: Managed Hosts -->
+  <g transform="translate(36, 84)">
+    <rect width="274" height="132" rx="12" fill="#0d172a" stroke="#1e3a5f" stroke-width="1.4"/>
+    <circle cx="20" cy="24" r="5" fill="#10b981" filter="url(#pGlow)"/>
+    <text x="33" y="28" font-size="13.5" font-weight="800" fill="#f8fafc" class="sans">Autonomous Agents (agent.py)</text>
+    <text x="20" y="49" font-size="11" fill="#38bdf8" class="mono">/opt/server-agent · systemd unit</text>
+    <line x1="16" y1="62" x2="258" y2="62" stroke="#1e293b"/>
+    <text x="20" y="82" font-size="11.5" fill="#cbd5e1" class="sans">• CPU, RAM, Swap, Load &amp; NIC throughput</text>
+    <text x="20" y="100" font-size="11.5" fill="#cbd5e1" class="sans">• NVIDIA GPUs (nvidia-smi) &amp; IPMI Temps</text>
+    <text x="20" y="118" font-size="11.5" fill="#94a3b8" class="sans">• Air-gapped stdlib /proc fallback</text>
+  </g>
+
+  <g transform="translate(36, 232)">
+    <rect width="274" height="196" rx="12" fill="#0d172a" stroke="#1e3a5f" stroke-width="1.4"/>
+    <circle cx="20" cy="24" r="5" fill="#22d3ee" filter="url(#pGlow)"/>
+    <text x="33" y="28" font-size="13.5" font-weight="800" fill="#f8fafc" class="sans">Deep Probes &amp; Remote Actions</text>
+    <text x="20" y="49" font-size="11" fill="#22d3ee" class="mono">GET pending-commands · OTA sync</text>
+    <line x1="16" y1="62" x2="258" y2="62" stroke="#1e293b"/>
+    <text x="20" y="82" font-size="11.5" fill="#cbd5e1" class="sans">• /etc/fstab vs /proc/mounts diff</text>
+    <text x="20" y="100" font-size="11.5" fill="#cbd5e1" class="sans">• Pre-mount du/ls + /tmp bind backup</text>
+    <text x="20" y="118" font-size="11.5" fill="#cbd5e1" class="sans">• Service Stacks (Web, DB, WSGI, RIDAM)</text>
+    <text x="20" y="136" font-size="11.5" fill="#cbd5e1" class="sans">• WinDirStat disk scans &amp; Ping Mesh</text>
+    <rect x="14" y="152" width="246" height="28" rx="6" fill="#171207" stroke="#f59e0b" stroke-opacity="0.45"/>
+    <text x="137" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fbbf24" class="mono">← Async Cmd: Mount · Scan · OTA · Power</text>
+  </g>
+
+  <!-- COL 2: Central Flask Server -->
+  <g transform="translate(420, 84)">
+    <rect width="320" height="344" rx="14" fill="#0d1529" stroke="#6366f1" stroke-opacity="0.65" stroke-width="1.6"/>
+
+    <!-- Box 2.1 -->
+    <rect x="14" y="14" width="292" height="72" rx="9" fill="#111d36" stroke="#2a3c64"/>
+    <text x="26" y="34" font-size="12.5" font-weight="800" fill="#7dd3fc" class="sans">agent_routes.py &amp; routes.py</text>
+    <text x="26" y="53" font-size="11" fill="#cbd5e1" class="sans">Telemetry ingestion, RAM latest-metric cache,</text>
+    <text x="26" y="70" font-size="11" fill="#94a3b8" class="sans">alerts evaluation &amp; 102 REST API routes</text>
+
+    <!-- Box 2.2 -->
+    <rect x="14" y="96" width="292" height="72" rx="9" fill="#111d36" stroke="#2a3c64"/>
+    <text x="26" y="116" font-size="12.5" font-weight="800" fill="#67e8f9" class="sans">mount_portal.py &amp; service_inventory.py</text>
+    <text x="26" y="135" font-size="11" fill="#cbd5e1" class="sans">Mount health + 5x@60s Auto-Mount tracker,</text>
+    <text x="26" y="152" font-size="11" fill="#94a3b8" class="sans">RIDAM &amp; GeoEntity baseline alerting</text>
+
+    <!-- Box 2.3 -->
+    <rect x="14" y="178" width="292" height="74" rx="9" fill="#111d36" stroke="#2a3c64"/>
+    <text x="26" y="198" font-size="12.5" font-weight="800" fill="#c4b5fd" class="sans">background_tasks.py (30s Daemon Loop)</text>
+    <text x="26" y="217" font-size="11" fill="#cbd5e1" class="sans">Offline crash detector, 24h daily Auto-Mount,</text>
+    <text x="26" y="234" font-size="11" fill="#94a3b8" class="sans">archive_manager.py rotation every 600s</text>
+
+    <!-- Box 2.4 -->
+    <rect x="14" y="262" width="292" height="68" rx="9" fill="#0f1f2e" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="26" y="283" font-size="12.5" font-weight="800" fill="#6ee7b7" class="sans">extensions.py &amp; alert_socket.py</text>
+    <text x="26" y="302" font-size="11" fill="#cbd5e1" class="sans">Serialized RLock · SQLite WAL (30s timeout)</text>
+    <text x="26" y="318" font-size="11" fill="#94a3b8" class="sans">Thread-pooled async alert webhook dispatcher</text>
+  </g>
+
+  <!-- COL 3: Persistence & Consumers -->
+  <g transform="translate(845, 84)">
+    <rect width="279" height="78" rx="11" fill="#0b1d19" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="16" y="23" font-size="12.5" font-weight="800" fill="#6ee7b7" class="sans">Persistent DB &amp; .bin Archives</text>
+    <text x="16" y="42" font-size="10.5" fill="#cbd5e1" class="mono">/DATA/monitoring_apps_data/</text>
+    <text x="16" y="61" font-size="11" fill="#94a3b8" class="sans">monitor.db (13 tables) + archives/*.bin</text>
+  </g>
+
+  <g transform="translate(845, 174)">
+    <rect width="279" height="78" rx="11" fill="#0c182c" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="16" y="23" font-size="12.5" font-weight="800" fill="#7dd3fc" class="sans">3D Digital Twin ITAM API</text>
+    <text x="16" y="42" font-size="10.5" fill="#cbd5e1" class="mono">/api/digital-twin proxy cache</text>
+    <text x="16" y="61" font-size="11" fill="#94a3b8" class="sans">Rooms 6233/6238, Racks, PSUs &amp; Cables</text>
+  </g>
+
+  <g transform="translate(845, 264)">
+    <rect width="279" height="78" rx="11" fill="#14122d" stroke="#8b5cf6" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="16" y="23" font-size="12.5" font-weight="800" fill="#ddd6fe" class="sans">Browser Web Studio</text>
+    <text x="16" y="42" font-size="10.5" fill="#cbd5e1" class="mono">Three.js · Highcharts · REST UI</text>
+    <text x="16" y="61" font-size="11" fill="#94a3b8" class="sans">Hex Map, Room Thermal, Treemap &amp; Presets</text>
+  </g>
+
+  <g transform="translate(845, 354)">
+    <rect width="279" height="74" rx="11" fill="#230e17" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="16" y="23" font-size="12.5" font-weight="800" fill="#fda4af" class="sans">External Alert Socket Receiver</text>
+    <text x="16" y="42" font-size="10.5" fill="#cbd5e1" class="mono">POST http://127.0.0.1:5015/push-alert</text>
+    <text x="16" y="59" font-size="11" fill="#94a3b8" class="sans">300s cooldown deduplication + escalation</text>
+  </g>
+
+  <!-- Animated Packet Orbs -->
+  <circle r="4" fill="#38bdf8" filter="url(#pGlow)"><animateMotion dur="2.0s" repeatCount="indefinite"><mpath href="#c_ag1_ctrl"/></animateMotion></circle>
+  <circle r="4" fill="#22d3ee" filter="url(#pGlow)"><animateMotion dur="2.2s" begin="0.5s" repeatCount="indefinite"><mpath href="#c_ag2_ctrl"/></animateMotion></circle>
+  <circle r="3.8" fill="#fbbf24" filter="url(#pGlow)"><animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite"><mpath href="#c_ctrl_ag_cmd"/></animateMotion></circle>
+  <circle r="4" fill="#34d399" filter="url(#pGlow)"><animateMotion dur="1.9s" begin="0.3s" repeatCount="indefinite"><mpath href="#c_ctrl_db"/></animateMotion></circle>
+  <circle r="4" fill="#7dd3fc" filter="url(#pGlow)"><animateMotion dur="2.3s" begin="0.9s" repeatCount="indefinite"><mpath href="#c_ctrl_twin"/></animateMotion></circle>
+  <circle r="4" fill="#c084fc" filter="url(#pGlow)"><animateMotion dur="1.8s" begin="0.1s" repeatCount="indefinite"><mpath href="#c_ctrl_ui"/></animateMotion></circle>
+  <circle r="4" fill="#fb7185" filter="url(#pGlow)"><animateMotion dur="2.5s" begin="0.6s" repeatCount="indefinite"><mpath href="#c_ctrl_sock"/></animateMotion></circle>
+</svg>

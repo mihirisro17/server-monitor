@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" role="img" aria-label="VEDAS Server Monitoring Platform Hero Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="55%" stop-color="#0a1224"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="cyanHalo" cx="80%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violetHalo" cx="15%" cy="22%" r="40%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#c4b5fd"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="towerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0b1324"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <clipPath id="cardClip">
+      <rect x="2" y="2" width="1196" height="326" rx="18"/>
+    </clipPath>
+    <!-- Fiber paths into central server core at (975, 165) -->
+    <path id="f1" d="M 836,112 Q 905,92 954,142"/>
+    <path id="f2" d="M 1114,112 Q 1045,92 996,142"/>
+    <path id="f3" d="M 812,196 Q 888,188 954,168"/>
+    <path id="f4" d="M 1138,196 Q 1062,188 996,168"/>
+    <path id="f5" d="M 894,254 Q 934,225 966,195"/>
+    <path id="f6" d="M 1056,254 Q 1016,225 984,195"/>
+    <style>
+      .sans { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @keyframes pulseLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+      @keyframes traceFlow { from { stroke-dashoffset: 360; } to { stroke-dashoffset: 0; } }
+      @keyframes orbitSpin { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -160; } }
+      .ledA { animation: pulseLed 1.8s ease-in-out infinite; }
+      .ledB { animation: pulseLed 2.4s ease-in-out 0.6s infinite; }
+      .ledC { animation: pulseLed 1.5s ease-in-out 1.1s infinite; }
+      .orbitRing { stroke-dasharray: 8 10; animation: orbitSpin 8s linear infinite; }
+      .waveLine { stroke-dasharray: 90 14; animation: traceFlow 3.5s linear infinite; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect x="2" y="2" width="1196" height="326" rx="18" fill="url(#bgGrad)"/>
+    <rect x="2" y="2" width="1196" height="326" fill="url(#gridPat)"/>
+    <rect x="2" y="2" width="1196" height="326" fill="url(#cyanHalo)"/>
+    <rect x="2" y="2" width="1196" height="326" fill="url(#violetHalo)"/>
+
+    <!-- Subtle top HUD status pill -->
+    <g transform="translate(46, 36)">
+      <rect x="0" y="0" width="448" height="28" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+      <circle cx="17" cy="14" r="4.5" fill="#10b981" class="ledA" filter="url(#glow)"/>
+      <text x="30" y="18" font-size="11" font-weight="700" fill="#6ee7b7" letter-spacing="1.2" class="mono">LIVE OBSERVABILITY · CONNECTED &amp; AIR-GAPPED READY</text>
+    </g>
+
+    <!-- Main Hero Typography -->
+    <text x="46" y="114" font-size="44" font-weight="800" fill="url(#titleGrad)" letter-spacing="-0.8" class="sans">VEDAS Server Monitor</text>
+    <text x="48" y="146" font-size="15.5" font-weight="500" fill="#cbd5e1" class="sans">Real-time Linux &amp; GPU fleet observability, network mount forensics,</text>
+    <text x="48" y="169" font-size="15.5" font-weight="500" fill="#94a3b8" class="sans">Three.js 3D datacenter digital twin, WinDirStat treemaps &amp; live diagnostics.</text>
+
+    <!-- Feature Chips Row -->
+    <g transform="translate(46, 194)">
+      <rect x="0" y="0" width="144" height="30" rx="8" fill="#0d1829" stroke="#1e3a5f" stroke-width="1"/>
+      <circle cx="15" cy="15" r="3.5" fill="#10b981" class="ledA"/>
+      <text x="27" y="19" font-size="11.5" font-weight="700" fill="#e2e8f0" class="sans">24+ Fleet Hosts</text>
+
+      <rect x="156" y="0" width="174" height="30" rx="8" fill="#0d1829" stroke="#1e3a5f" stroke-width="1"/>
+      <circle cx="171" cy="15" r="3.5" fill="#38bdf8" class="ledB"/>
+      <text x="183" y="19" font-size="11.5" font-weight="700" fill="#e2e8f0" class="sans">3D Rack Digital Twin</text>
+
+      <rect x="342" y="0" width="166" height="30" rx="8" fill="#0d1829" stroke="#1e3a5f" stroke-width="1"/>
+      <circle cx="357" cy="15" r="3.5" fill="#f59e0b" class="ledC"/>
+      <text x="369" y="19" font-size="11.5" font-weight="700" fill="#e2e8f0" class="sans">5x @ 60s Auto-Mount</text>
+
+      <rect x="520" y="0" width="164" height="30" rx="8" fill="#0d1829" stroke="#1e3a5f" stroke-width="1"/>
+      <circle cx="535" cy="15" r="3.5" fill="#a855f7" class="ledA"/>
+      <text x="547" y="19" font-size="11.5" font-weight="700" fill="#e2e8f0" class="sans">102 REST Endpoints</text>
+    </g>
+
+    <!-- Bottom-left animated telemetry waveform strip -->
+    <g transform="translate(46, 246)">
+      <rect x="0" y="0" width="638" height="48" rx="10" fill="#080e1c" stroke="#1e293b" stroke-width="1"/>
+      <text x="14" y="17" font-size="9.5" font-weight="700" fill="#64748b" letter-spacing="1.1" class="mono">TELEMETRY MESH</text>
+      <text x="510" y="17" font-size="9.5" font-weight="700" fill="#22d3ee" class="mono">30s POLL · WAL + .BIN</text>
+      <path d="M 16,36 L 85,36 L 100,24 L 112,41 L 126,28 L 138,36 L 235,36 L 250,22 L 264,42 L 278,30 L 290,36 L 392,36 L 408,21 L 421,41 L 434,29 L 448,36 L 545,36 L 560,24 L 574,40 L 588,28 L 600,36 L 622,36"
+            fill="none" stroke="url(#waveGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="waveLine" filter="url(#glow)"/>
+    </g>
+
+    <!-- Right-side 3D Holographic Server Constellation -->
+    <g transform="translate(0, 4)">
+      <!-- Concentric floor rings -->
+      <ellipse cx="975" cy="182" rx="166" ry="72" fill="none" stroke="#1e3a5f" stroke-width="1.2"/>
+      <ellipse cx="975" cy="182" rx="116" ry="48" fill="none" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.4" class="orbitRing"/>
+      <ellipse cx="975" cy="182" rx="64" ry="26" fill="none" stroke="#6366f1" stroke-opacity="0.45" stroke-width="1.2"/>
+
+      <!-- Glowing optical fiber paths -->
+      <use href="#f1" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.6"/>
+      <use href="#f2" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.6"/>
+      <use href="#f3" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.6"/>
+      <use href="#f4" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.6"/>
+      <use href="#f5" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.6"/>
+      <use href="#f6" fill="none" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.6"/>
+
+      <!-- Travelling optical telemetry packets -->
+      <circle r="3.6" fill="#38bdf8" filter="url(#glow)">
+        <animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion>
+      </circle>
+      <circle r="3.6" fill="#67e8f9" filter="url(#glow)">
+        <animateMotion dur="2.5s" begin="0.4s" repeatCount="indefinite"><mpath href="#f2"/></animateMotion>
+      </circle>
+      <circle r="3.6" fill="#34d399" filter="url(#glow)">
+        <animateMotion dur="1.9s" begin="0.2s" repeatCount="indefinite"><mpath href="#f3"/></animateMotion>
+      </circle>
+      <circle r="3.6" fill="#c084fc" filter="url(#glow)">
+        <animateMotion dur="2.3s" begin="0.9s" repeatCount="indefinite"><mpath href="#f4"/></animateMotion>
+      </circle>
+      <circle r="3.4" fill="#fbbf24" filter="url(#glow)">
+        <animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite"><mpath href="#f5"/></animateMotion>
+      </circle>
+      <circle r="3.6" fill="#22d3ee" filter="url(#glow)">
+        <animateMotion dur="2.0s" begin="1.1s" repeatCount="indefinite"><mpath href="#f6"/></animateMotion>
+      </circle>
+
+      <!-- 6 Satellite Nodes -->
+      <g transform="translate(814, 92)">
+        <rect width="42" height="36" rx="6" fill="url(#towerGrad)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.3"/>
+        <line x1="7" y1="11" x2="29" y2="11" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="18" x2="29" y2="18" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="25" x2="29" y2="25" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34" cy="11" r="2.2" fill="#10b981" class="ledA"/>
+        <text x="21" y="48" text-anchor="middle" font-size="9" font-weight="700" fill="#7dd3fc" class="mono">GPU NODE</text>
+      </g>
+
+      <g transform="translate(1096, 92)">
+        <rect width="42" height="36" rx="6" fill="url(#towerGrad)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.3"/>
+        <line x1="7" y1="11" x2="29" y2="11" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="18" x2="29" y2="18" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="25" x2="29" y2="25" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34" cy="11" r="2.2" fill="#38bdf8" class="ledB"/>
+        <text x="21" y="48" text-anchor="middle" font-size="9" font-weight="700" fill="#7dd3fc" class="mono">COMPUTE</text>
+      </g>
+
+      <g transform="translate(772, 178)">
+        <rect width="42" height="36" rx="6" fill="url(#towerGrad)" stroke="#10b981" stroke-opacity="0.75" stroke-width="1.3"/>
+        <line x1="7" y1="11" x2="29" y2="11" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="18" x2="29" y2="18" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="25" x2="29" y2="25" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34" cy="11" r="2.2" fill="#10b981" class="ledC"/>
+        <text x="21" y="48" text-anchor="middle" font-size="9" font-weight="700" fill="#6ee7b7" class="mono">NFS/NAS</text>
+      </g>
+
+      <g transform="translate(1136, 178)">
+        <rect width="42" height="36" rx="6" fill="url(#towerGrad)" stroke="#a855f7" stroke-opacity="0.75" stroke-width="1.3"/>
+        <line x1="7" y1="11" x2="29" y2="11" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="18" x2="29" y2="18" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="25" x2="29" y2="25" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34" cy="11" r="2.2" fill="#c084fc" class="ledA"/>
+        <text x="21" y="48" text-anchor="middle" font-size="9" font-weight="700" fill="#d8b4fe" class="mono">RIDAM/WEB</text>
+      </g>
+
+      <g transform="translate(874, 244)">
+        <rect width="42" height="34" rx="6" fill="url(#towerGrad)" stroke="#f59e0b" stroke-opacity="0.75" stroke-width="1.3"/>
+        <line x1="7" y1="11" x2="29" y2="11" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="20" x2="29" y2="20" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34" cy="11" r="2.2" fill="#fbbf24" class="ledB"/>
+        <text x="21" y="46" text-anchor="middle" font-size="9" font-weight="700" fill="#fcd34d" class="mono">DB/STACK</text>
+      </g>
+
+      <g transform="translate(1036, 244)">
+        <rect width="42" height="34" rx="6" fill="url(#towerGrad)" stroke="#22d3ee" stroke-opacity="0.75" stroke-width="1.3"/>
+        <line x1="7" y1="11" x2="29" y2="11" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="7" y1="20" x2="29" y2="20" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34" cy="11" r="2.2" fill="#22d3ee" class="ledC"/>
+        <text x="21" y="46" text-anchor="middle" font-size="9" font-weight="700" fill="#67e8f9" class="mono">3D TWIN</text>
+      </g>
+
+      <!-- Central Core Server Rack Tower -->
+      <g transform="translate(948, 108)">
+        <rect x="0" y="0" width="54" height="92" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="1.8" filter="url(#glow)"/>
+        <rect x="8" y="12" width="38" height="10" rx="2" fill="#1e293b"/>
+        <rect x="8" y="27" width="38" height="10" rx="2" fill="#1e293b"/>
+        <rect x="8" y="42" width="38" height="10" rx="2" fill="#1e293b"/>
+        <rect x="8" y="57" width="38" height="10" rx="2" fill="#1e293b"/>
+        <rect x="8" y="72" width="38" height="10" rx="2" fill="#1e293b"/>
+        <circle cx="41" cy="17" r="2.3" fill="#10b981" class="ledA"/>
+        <circle cx="41" cy="32" r="2.3" fill="#38bdf8" class="ledB"/>
+        <circle cx="41" cy="47" r="2.3" fill="#10b981" class="ledC"/>
+        <circle cx="41" cy="62" r="2.3" fill="#a855f7" class="ledA"/>
+        <circle cx="41" cy="77" r="2.3" fill="#22d3ee" class="ledB"/>
+        <!-- Rotating holo prism emblem above core -->
+        <g transform="translate(27, -20)">
+          <polygon points="0,-13 13,0 0,13 -13,0" fill="none" stroke="#38bdf8" stroke-width="1.6" filter="url(#glow)">
+            <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="10s" repeatCount="indefinite"/>
+          </polygon>
+          <circle cx="0" cy="0" r="4" fill="#a855f7" filter="url(#glow)"/>
+        </g>
+        <text x="27" y="108" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f8fafc" letter-spacing="0.8" class="mono">CORE</text>
+      </g>
+    </g>
+
+    <!-- Crisp corner HUD brackets -->
+    <path d="M 14,32 L 14,14 L 32,14" fill="none" stroke="#22d3ee" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 1168,14 L 1186,14 L 1186,32" fill="none" stroke="#8b5cf6" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 14,298 L 14,316 L 32,316" fill="none" stroke="#10b981" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 1168,316 L 1186,316 L 1186,298" fill="none" stroke="#22d3ee" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <rect x="2" y="2" width="1196" height="326" rx="18" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  </g>
+</svg>

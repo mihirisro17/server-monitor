@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 205" width="1160" height="205" role="img" aria-label="Mount Verification and 5x Auto-Mount Recovery Pipeline">
+  <defs>
+    <linearGradient id="amBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#060c18"/>
+      <stop offset="50%" stop-color="#0b1426"/>
+      <stop offset="100%" stop-color="#060c18"/>
+    </linearGradient>
+    <filter id="amGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="trackPath" d="M 122,126 L 1038,126"/>
+    <style>
+      .sans { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @keyframes stream { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+      .trackDash { stroke-dasharray: 6 6; animation: stream 1.4s linear infinite; }
+    </style>
+  </defs>
+
+  <rect x="1.5" y="1.5" width="1157" height="202" rx="14" fill="url(#amBg)" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="26" y="31" font-size="12" font-weight="800" fill="#f8fafc" letter-spacing="1.1" class="mono">MOUNT VERIFICATION, HIDDEN-DATA PROTECTION &amp; 5x @ 60s AUTO-MOUNT PIPELINE</text>
+  <text x="1134" y="31" text-anchor="end" font-size="11" font-weight="600" fill="#fbbf24" class="mono">On-Demand + Daily Scheduled Daemon</text>
+  <line x1="26" y1="44" x2="1134" y2="44" stroke="#1e293b"/>
+
+  <!-- Underlying animated backbone line + gap chevrons -->
+  <line x1="220" y1="123" x2="938" y2="123" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2" class="trackDash"/>
+  <path d="M 232,117 L 241,123 L 232,129" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 460,117 L 469,123 L 460,129" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 688,117 L 697,123 L 688,129" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 916,117 L 925,123 L 916,129" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle r="4.5" fill="#22d3ee" filter="url(#amGlow)">
+    <animateMotion dur="4.0s" repeatCount="indefinite" path="M 30,192 L 1130,192"/>
+  </circle>
+  <line x1="30" y1="192" x2="1130" y2="192" stroke="#1e293b" stroke-width="1.2"/>
+
+  <!-- Step 1 -->
+  <g transform="translate(26, 64)">
+    <rect width="194" height="118" rx="11" fill="#0d182b" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.4"/>
+    <rect x="14" y="12" width="66" height="20" rx="5" fill="#082f49"/>
+    <text x="47" y="25.5" text-anchor="middle" font-size="10" font-weight="800" fill="#38bdf8" class="mono">STEP 01</text>
+    <text x="14" y="54" font-size="13" font-weight="800" fill="#f8fafc" class="sans">Fstab Diff &amp; Probe</text>
+    <text x="14" y="75" font-size="11" fill="#94a3b8" class="sans">Compare /etc/fstab</text>
+    <text x="14" y="92" font-size="11" fill="#94a3b8" class="sans">with /proc/mounts +</text>
+    <text x="14" y="108" font-size="11" fill="#7dd3fc" class="mono">timeout df/stat</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g transform="translate(254, 64)">
+    <rect width="194" height="118" rx="11" fill="#0d182b" stroke="#f59e0b" stroke-opacity="0.7" stroke-width="1.4"/>
+    <rect x="14" y="12" width="66" height="20" rx="5" fill="#451a03"/>
+    <text x="47" y="25.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fbbf24" class="mono">STEP 02</text>
+    <text x="14" y="54" font-size="13" font-weight="800" fill="#f8fafc" class="sans">Empty Dir Audit</text>
+    <text x="14" y="75" font-size="11" fill="#94a3b8" class="sans">Inspect target dir &amp;</text>
+    <text x="14" y="92" font-size="11" fill="#94a3b8" class="sans">underlying mount via</text>
+    <text x="14" y="108" font-size="11" fill="#fcd34d" class="mono">du -sh / ls audit</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g transform="translate(482, 64)">
+    <rect width="194" height="118" rx="11" fill="#0d182b" stroke="#a855f7" stroke-opacity="0.7" stroke-width="1.4"/>
+    <rect x="14" y="12" width="66" height="20" rx="5" fill="#2e1065"/>
+    <text x="47" y="25.5" text-anchor="middle" font-size="10" font-weight="800" fill="#d8b4fe" class="mono">STEP 03</text>
+    <text x="14" y="54" font-size="13" font-weight="800" fill="#f8fafc" class="sans">Safe Bind Backup</text>
+    <text x="14" y="75" font-size="11" fill="#94a3b8" class="sans">If non-empty, bind-</text>
+    <text x="14" y="92" font-size="11" fill="#94a3b8" class="sans">mount hidden files to</text>
+    <text x="14" y="108" font-size="11" fill="#d8b4fe" class="mono">/tmp/mount_backup</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g transform="translate(710, 64)">
+    <rect width="194" height="118" rx="11" fill="#0d182b" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="1.4"/>
+    <rect x="14" y="12" width="66" height="20" rx="5" fill="#083344"/>
+    <text x="47" y="25.5" text-anchor="middle" font-size="10" font-weight="800" fill="#22d3ee" class="mono">STEP 04</text>
+    <text x="14" y="54" font-size="13" font-weight="800" fill="#f8fafc" class="sans">Auto-Mount 5x@60s</text>
+    <text x="14" y="75" font-size="11" fill="#94a3b8" class="sans">Retry mount up to 5</text>
+    <text x="14" y="92" font-size="11" fill="#94a3b8" class="sans">cycles (60s interval)</text>
+    <text x="14" y="108" font-size="11" fill="#67e8f9" class="mono">NFS/CIFS remount</text>
+  </g>
+
+  <!-- Step 5 -->
+  <g transform="translate(938, 64)">
+    <rect width="196" height="118" rx="11" fill="#0a1f18" stroke="#10b981" stroke-opacity="0.7" stroke-width="1.4"/>
+    <rect x="14" y="12" width="66" height="20" rx="5" fill="#064e3b"/>
+    <text x="47" y="25.5" text-anchor="middle" font-size="10" font-weight="800" fill="#34d399" class="mono">STEP 05</text>
+    <text x="14" y="54" font-size="13" font-weight="800" fill="#f8fafc" class="sans">Verify or Diagnose</text>
+    <text x="14" y="75" font-size="11" fill="#94a3b8" class="sans">Healthy latency OR</text>
+    <text x="14" y="92" font-size="11" fill="#94a3b8" class="sans">ping, port, dmesg &amp;</text>
+    <text x="14" y="108" font-size="11" fill="#6ee7b7" class="mono">opt. server reboot</text>
+  </g>
+</svg>

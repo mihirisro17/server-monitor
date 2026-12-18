@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 24" width="1200" height="24" role="img" aria-label="Optical Telemetry Pulse Divider">
+  <defs>
+    <linearGradient id="divLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#38bdf8" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.9"/>
+      <stop offset="75%" stop-color="#10b981" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7dd3fc" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="dGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="divPath" d="M 40,12 L 560,12 L 575,12 L 585,5 L 595,19 L 605,5 L 615,19 L 625,12 L 1160,12"/>
+  </defs>
+  <use href="#divPath" fill="none" stroke="url(#divLine)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle r="3.5" fill="#67e8f9" filter="url(#dGlow)">
+    <animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#divPath"/></animateMotion>
+  </circle>
+</svg>
